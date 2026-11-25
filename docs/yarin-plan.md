@@ -81,6 +81,6 @@ Bu dosya, 25 Kasım 2026 akşamı yapılan çalışmaların unutulmaması ve yar
 - Simülasyon logları: `docs/loglar/sim/`
 - Kalıcı görseller: `docs/analiz/`
 - Proje günlüğü: `AGENTS.md`
-- 3D LeoCAD tasarımları (hazır, 25 Kas, adım adım `0 STEP` yapım kılavuzlu, 4'er açıdan render doğrulandı):
-  - Robot A (1:1 doğrudan tahrik, 137 parça, 8 adım, `142 x 96 x 215 mm`, iz `128 mm`): `docs/tasarim/bogazici3_1to1_hiz.mpd` ve `docs/tasarim/render/a_*.png`
-  - Robot B (`1,40x` `28T->20T` çift yataklamalı dişli roket, 193 parça, 10 adım, `200 x 120 x 216 mm`, iz `144 mm`): `docs/tasarim/bogazici3_disli_roket.mpd` ve `docs/tasarim/render/b_*.png`
+- 3D LeoCAD tasarımları (v2 revizyon, 26 Kas, adım adım `0 STEP` yapım kılavuzlu, 4'er açıdan render ve tam kütle/denge doğrulamalı):
+  - **ANA ROBOT (Kuzey seçimi) Robot B v2 (`1,40x` yatay `28T->20T` dişli roket):** `154` parça, `10` adım, `673 g`, `200,0 x 94,4 x 223,6 mm`, iz `144 mm`, 4 sensör tek düz hizada `104,4 mm`, ortada tek arka çelik bilye (`0,51 mm` zemin farkı), `CoM = -29,5 mm`, `%69,3` tahrik / `%30,7` arka bilye (`a_tip = 5,75 m/s²`): `docs/tasarim/bogazici3_disli_roket.mpd` ve `docs/tasarim/render/b_*.png`
+  - **1:1 Yedek Robot A v2 (doğrudan tahrik):** `147` parça, `8` adım, `600 g`, `142,0 x 94,4 x 239,6 mm`, iz `128 mm`, 4 sensör tek düz hizada `104,3 mm`, ortada tek arka çelik bilye (`0,51 mm` zemin farkı), `CoM = -18,6 mm`, `%80,6` tahrik / `%19,4` arka bilye (`a_tip = 3,51 m/s²`): `docs/tasarim/bogazici3_1to1_hiz.mpd` ve `docs/tasarim/render/a_*.png`
