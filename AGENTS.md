@@ -75,3 +75,20 @@
     - `v2.3` (`-100% / 100% / -22%`): `425 ms`, `89,1°` (`210 deg/s`), `168 mm` yol -> toplam dönüşler `11,4 sn`, **%31 patinaj**, `H1/H2/H3` kayma kaynaklı 3 kritik olay (`26,1 sn DUR_SAHA_DISI`, `2407` örnek eksiksiz).
   - **Kesin sonuç:** Bu pistte tekerlerin statik tutunma tavanı `~210 deg/s`. Dönüşte dış tekeri `%100`'e zorlamak ve iç tekeri `-100%` / `-22%` geri çekmek açısal hızı hiç artırmıyor, sadece statik tutunmayı kırıp patinaja düşürüyor ve virajdan dışa taşırıp dönüşleri yavaşlatıyor.
   - **Sıradaki adım (`v2.4` Tutunma Odaklı Hızlı Profil):** Düzlükte yüksek hızı koru (`TEMEL 82% / DUZ_MAX 96-100%`), ama dönüşte tutunma sınırının içinde kal (`YAY_DIS_DC: 100 -> 84-86%`, `YAY_FREN_DC: -100 -> -50% / 40 ms`, `YAY_IC = 0` `brake()` -> sıfır patinaj) + lastikleri nemli bez/bantla temizlemek tutunma tavanını fiziksel olarak yükseltir.
+- [Antigravity, 2026-11-25] **`v2.4` Koşu 1 (`docs/loglar/2026-11-25-pb-v24-kosu1.txt`, pil `8000 mV`, `82/96` düz, `84% / -50% / 0` dönüş):**
+  - **OTOMATİK TAM TUR: `28,44 sn`** (`BITIS_ADAY 28,12 sn`, `2665` yoğun kayıt eksiksiz, `4/4` kavşak düz, `0` pist çıkışı, `0` ters dönüş; `5,2 sn` `H1` GAP çizgisi hizalama uyarısı, fiziksel sapma yok).
+  - **Düzlükler süper (`15,6-16,0 sn`, `0,6° / 1,2° / 0,9°` salınım)**, ancak `-50%` yumuşak fren iç tekeri `144 ms`'de durdurduğu ve `84%` dış teker `228,5 deg/s`'ye düştüğü için dönüş toplamı `12,4 sn`'ye uzadı (`v2.2`'de `98% / -100% / 0` ile `261,6 deg/s` ve `9,74 sn` idi).
+  - **5 Sürüm Dönüş Fiziği Karşılaştırması (KZD ölçümü):**
+    - `r2`: `8,78 sn` (`fren 3,50 + dönme 5,28`), ort. `59,2°`, `242,3 deg/s`
+    - `v2.1`: `10,17 sn` (`fren 2,96 + dönme 7,21`), ort. `73,4°`, `247,8 deg/s`
+    - `v2.2`: `9,74 sn` (`fren 3,44 + dönme 6,30`), ort. `74,0°`, **`261,6 deg/s` (en yüksek tutunmalı dönüş hızı!)**
+    - `v2.3`: `10,99 sn` (`fren 3,94 + dönme 7,06`), ort. `69,8°`, `244,4 deg/s` (patinaj)
+    - `v2.4`: `12,08 sn` (`fren 3,96 + dönme 8,13`), ort. `75,0°`, `228,5 deg/s`
+  - **YARININ `v2.5` ATILIMI (27/28 KÖŞEDE DOĞRULANMIŞ ÖNGÖRÜLÜ DIŞ SENSÖR ÇIKIŞI, HEDEF `~21,5-23 sn`):**
+    - `v2.2` yoğun logunda **28 köşenin 27'sinde**, dönüş tarafındaki dış sensör (`L2`/`R2`) önce beyaza (`>= 75`) çıkıp `dyaw >= 25°` döndükten sonra yeni çizgiyi iç sensörden (`L1`/`R1`) tam **`47-65 ms` (`14-18°`) ÖNCE** kesiyor!
+    - Bu an (`L2/R2` ikinci kez `< 35` olduğunda) iç tekere hemen tam gaz (`+100%`) ve dış tekere tam/yüksek gaz (`85-95%`, artık dış tekeri `brake()` yapmaya gerek kalmadan!) verilirse robotun kalan `15°` dönme ataleti robotu tam yeni çizginin ortasına (`0°` savrulmayla!) oturtur:
+      - Doğrudan dönüş süresi kazancı: **`-1,53 sn`** (27/28 köşede ölçüldü),
+      - Çıkışta dış tekeri frenlememe + hız koruma kazancı: **`~-1,2 sn`**,
+      - `v2.4` düzlük (`84/98%`) + `v2.2` tutunmalı hızlı dönüş (`98% / -100% 48ms / 0`) + tam dolu pil (`8350 mV` vs `8000 mV`): **`~-2,5 sn`** -> toplamda **`~21,5-23 sn`** bandı!
+    - Not: Yarışma kuralı gereği hem CCW hem CW (ters yön) testi ve lastik temizliği + tam şarj yarın yapılacak.
+  - Gün sonu: Kuzey robotu kapatıp okuldan ayrıldı; tüm kod, loglar ve görseller GitHub'a (`fast-lego-follower`) işlendi.
