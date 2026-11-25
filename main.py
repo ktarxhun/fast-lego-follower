@@ -26,50 +26,57 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) ---
-TEMEL_DC = 62.0          # Donus cikisi temel PWM (~650 deg/s)
-DUZ_MAX_DC = 76.0        # Duzlukte rampa tavani (~800 deg/s)
-DUZ_RAMPA_10MS = 1.6     # Her 10 ms'de PWM artisi (62 -> 76 ~90 ms)
-KAVSAK_DC = 62.0         # Kavsak gecis PWM
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.1: Hiz Kontrollu Fren + Cikis Esitleme] ---
+TEMEL_DC = 74.0          # Donus cikisi temel PWM
+DUZ_MAX_DC = 88.0        # Duzlukte rampa tavani
+DUZ_RAMPA_10MS = 2.0     # Her 10 ms'de PWM artisi (74 -> 88 ~70 ms)
+KAVSAK_DC = 74.0         # Kavsak gecis PWM
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI ---
-KP_DC = 0.42             # Ic sensor farki (l1 - r1) oransal kazanci
-KD_DC = 0.16             # 10 ms pencereli turev kazanci
-DIS_GRI_KAZANC = 0.18    # Dis sensor gri bolgedeyken (35..82) erken yumusak duzeltme
-K_GYRO = 0.10            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (%/deg/s)
+KP_DC = 0.36             # Ic sensor farki (l1 - r1) oransal kazanci
+KD_DC = 0.18             # 10 ms pencereli turev kazanci
+DIS_GRI_KAZANC = 0.20    # Dis sensor gri bolgedeyken (35..82) erken yumusak duzeltme
+K_GYRO = 0.15            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (%/deg/s)
 OLU_BANT = 5             # Gurultu olu bandi
-MAX_DUZ_DC = 48.0        # PD duzeltme ust siniri
+MAX_DUZ_DC = 56.0        # PD duzeltme ust siniri
 
 # --- NORMALIZE SENSOR ESIKLERI (0=siyah, 100=beyaz) ---
 SIYAH_ESIK = 45          # Ic sensor siyah esigi
+YAY_BIT_SIYAH = 56       # 25+ deg dondukten sonra ortadan yakalanan cizgide erken cikis esigi
 IC_BEYAZ_ESIK = 72       # Ic sensor beyaz esigi (eski cizgiyi birakti kontrolu)
 DIS_SIYAH_ESIK = 35      # Dis sensor kose/kavsak tetik esigi
 DIS_GRI_ESIK = 82        # Dis sensor erken gri destek siniri
-KAVSAK_IPTAL_ESIK = 48   # Donusun ilk 35 ms'sinde karsi dis bunun altina inerse kavsak iptali
+KAVSAK_IPTAL_ESIK = 48   # Donusun ilk 32 ms'sinde karsi dis bunun altina inerse kavsak iptali
 
 # --- HAM (RAW) GUVENLIK ESIKLERI (siyah bant ~7.0-8.0, hava/masa disi < 3.5) ---
 HAVA_RAW_ESIK = 3.5      # 4 sensor birden bunun altindaysa havada
 SAHA_DISI_RAW_ESIK = 3.0 # Herhangi bir sensor bunun altindaysa saha/masa disi
-HAVA_MS = 55
-SAHA_DISI_MS = 150
+HAVA_MS = 30             # 3x daha hizli havada kesme
+SAHA_DISI_MS = 45        # 3x daha hizli masa kenari kesme
 KAYIP_DUR_MS = 2500
 MAX_SURE_MS = 55000
 
-# --- AKTIF FRENLI HIZLI KOSE DONUSU ---
-YAY_DIS_DC = 88.0        # Dis teker PWM (%88)
-YAY_FREN_MS = 45         # Ilk 45 ms ic tekere ters PWM ile anlik fren
-YAY_FREN_DC = -38.0      # Ilk 45 ms ic teker ters fren PWM
-YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake()
-YAY_IC_KESKIN_DC = -22.0 # 2. asama keskin kose (ayni taraf ic de siyahsa): ters pivot
-YAY_MIN_MS = 55          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin
-YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme (kosu 2: 26 ms / 1 deg erken cikis duzeltmesi)
+# --- HIZ KONTROLLU FRENLI DONUS + CIKIS HIZ ESITLEME [v2.1] ---
+YAY_DIS_DC = 98.0        # Dis teker PWM (%98)
+YAY_FREN_DC = -100.0     # Ic teker v_ic > YAY_FREN_DUR_HIZ iken tam ters fren
+YAY_FREN_DUR_HIZ = 40    # deg/s: ic teker bunun altina indiginde fren biter, asla -360'a kacmaz
+YAY_FREN_MAX_MS = 90     # Fren guvenlik sure siniri (ms)
+YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake() (r2 saglam geometri)
+YAY_IC_KESKIN_DC = -12.0 # 2. asama keskin kose: hafif tutma (asiri erken pivot yok)
+CIKIS_MAX_MS = 40        # Donus bitisinde duran ic tekeri hiz esitleme azami suresi (ms)
+CIKIS_IC_DC = 100.0      # Cikis esitlemede ic tekere tam gaz
+CIKIS_DIS_DC = 25.0      # Cikis esitlemede dis tekere kisa dengeleme
+CIKIS_HIZ_ORAN = 0.55    # v_ic >= v_dis * 0.55 olunca normal PD'ye gec
+CIKIS_OMEGA_DUR = 65.0   # |omega| < 65 deg/s olunca normal PD'ye gec
+YAY_MIN_MS = 50          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin
+YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme
 YAY_ZORLA_ACI = 22.0     # derece: ic sensor beyaz gormese bile bu acidan sonra yeni cizgi yakalanabilir
 YAY_MAX_ACI = 98.0       # Normal kose/GAP aci siniri (derece)
 YAY_MAX_ACI_KESKIN = 138.0
 YAY_MAX_MS = 1500
 
 # --- KAVSAK VE ARDISIK KOSE KORUMALARI ---
-KAVSAK_IPTAL_MS = 35     # Ilk 35 ms karsi dis siyahsa kavsak -> aninda iptal
+KAVSAK_IPTAL_MS = 32     # Ilk 32 ms karsi dis siyahsa kavsak -> aninda iptal
 KAVSAK_KOR_MM = 50       # Kavsak sonrasi tek dis yoksayma mesafesi
 YAY_SONRASI_KOR_MM = 45  # Donus sonrasi sahte ters tetik korumasi
 
@@ -387,6 +394,9 @@ def main():
                 kavsak_iptal = False
                 dugme_dur = False
                 hava_dur = False
+                fren_bitti = False
+                ic_m = sol_m if sol_mu else sag_m
+                dis_m = sag_m if sol_mu else sol_m
                 saha_y_t0 = -1
                 hava_y_t0 = -1
                 l2_k, l1_k, r1_k, r2_k = l2, l1, r1, r2
@@ -428,7 +438,7 @@ def main():
                     else:
                         saha_y_t0 = -1
 
-                    # Ilk 35 ms karsi dis siyah gorurse kavsak -> iptal
+                    # Ilk 32 ms karsi dis siyah gorurse kavsak -> iptal
                     if dt_y <= KAVSAK_IPTAL_MS:
                         karsi_raw = rr2_k if sol_mu else rl2_k
                         karsi_n = r2_k if sol_mu else l2_k
@@ -440,8 +450,10 @@ def main():
                                 keskin = True
                                 aci_sinir = YAY_MAX_ACI_KESKIN
 
-                    # 2. Asama: 45 ms fren sonrasi
-                    if dt_y >= YAY_FREN_MS:
+                    # Hiz kontrollu akilli fren: v_ic <= 40 deg/s olunca aninda fren biter (geri kacmaz!)
+                    if not fren_bitti and (ic_m.speed() <= YAY_FREN_DUR_HIZ or dt_y >= YAY_FREN_MAX_MS):
+                        fren_bitti = True
+                    if fren_bitti:
                         ic_d = YAY_IC_KESKIN_DC if keskin else YAY_IC_NORMAL_DC
                         sp = ic_d if sol_mu else YAY_DIS_DC
                         gp = YAY_DIS_DC if sol_mu else ic_d
@@ -453,8 +465,9 @@ def main():
                         ic_birakti = True
 
                     dyaw = abs(yaw_top - yaw_bas)
+                    bit_esik = YAY_BIT_SIYAH if dyaw >= 25.0 else SIYAH_ESIK
                     cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
-                    if cikabilir and (l1_k < SIYAH_ESIK or r1_k < SIYAH_ESIK):
+                    if cikabilir and (l1_k < bit_esik or r1_k < bit_esik):
                         logla(ad + "_BIT", l2_k, l1_k, r1_k, r2_k, sp, gp, yol, zorla=True)
                         kaydet(kod, l2_k, l1_k, r1_k, r2_k, sp, gp, zorla=True)
                         bulundu = True
@@ -562,6 +575,36 @@ def main():
                     kaydet(MOD_DUR, l2, l1, r1, r2, 0, 0, zorla=True)
                     hub.speaker.beep(300, 200)
                     break
+
+                # Donus cikisi hiz esitleme darbesi: duran ic tekeri hizlandirip +20 deg savrulmayi oldur
+                if not aci_asti and CIKIS_MAX_MS > 0:
+                    cik_t0 = sw.time()
+                    sp_c = CIKIS_IC_DC if sol_mu else CIKIS_DIS_DC
+                    gp_c = CIKIS_DIS_DC if sol_mu else CIKIS_IC_DC
+                    while sw.time() - cik_t0 < CIKIS_MAX_MS:
+                        v_ic = ic_m.speed()
+                        v_dis = dis_m.speed()
+                        if v_ic >= v_dis * CIKIS_HIZ_ORAN or abs(hub.imu.angular_velocity(Axis.Z)) < CIKIS_OMEGA_DUR:
+                            break
+                        sur_dc(sp_c, gp_c)
+                        wait(LOOP_MS)
+                        yol = guncelle()
+                        rl2_k = s_l2.reflection()
+                        rl1_k = s_l1.reflection()
+                        rr1_k = s_r1.reflection()
+                        rr2_k = s_r2.reflection()
+                        l2_k = norm(rl2_k, 0)
+                        l1_k = norm(rl1_k, 1)
+                        r1_k = norm(rr1_k, 2)
+                        r2_k = norm(rr2_k, 3)
+                        kaydet(MOD_T, l2_k, l1_k, r1_k, r2_k, sp_c, gp_c)
+                        if ok_dugme():
+                            dugme_dur = True
+                            break
+                    if dugme_dur:
+                        dur()
+                        print("KZK", sw.time(), "DUR_DUGME", 0, 0, 0, 0, 0, 0, yol, int(yaw_top))
+                        break
 
                 hata_pencere = l1_k - r1_k
                 turev_son = 0
