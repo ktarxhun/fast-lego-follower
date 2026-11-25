@@ -61,9 +61,9 @@ YAY_FREN_MS = 45         # Ilk 45 ms ic tekere ters PWM ile anlik fren
 YAY_FREN_DC = -38.0      # Ilk 45 ms ic teker ters fren PWM
 YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake()
 YAY_IC_KESKIN_DC = -22.0 # 2. asama keskin kose (ayni taraf ic de siyahsa): ters pivot
-YAY_MIN_MS = 25          # Cok erken gurultu cikisini onler
-YAY_ZORLA_MS = 55        # Eski cizgi birakilmasa bile bu sure + 12 deg sonra cikisa izin ver
-YAY_ZORLA_ACI = 12.0     # derece
+YAY_MIN_MS = 55          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin
+YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme (kosu 2: 26 ms / 1 deg erken cikis duzeltmesi)
+YAY_ZORLA_ACI = 22.0     # derece: ic sensor beyaz gormese bile bu acidan sonra yeni cizgi yakalanabilir
 YAY_MAX_ACI = 98.0       # Normal kose/GAP aci siniri (derece)
 YAY_MAX_ACI_KESKIN = 138.0
 YAY_MAX_MS = 1500
@@ -453,7 +453,7 @@ def main():
                         ic_birakti = True
 
                     dyaw = abs(yaw_top - yaw_bas)
-                    cikabilir = (dt_y >= YAY_MIN_MS and ic_birakti) or (dt_y >= YAY_ZORLA_MS and dyaw >= YAY_ZORLA_ACI)
+                    cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
                     if cikabilir and (l1_k < SIYAH_ESIK or r1_k < SIYAH_ESIK):
                         logla(ad + "_BIT", l2_k, l1_k, r1_k, r2_k, sp, gp, yol, zorla=True)
                         kaydet(kod, l2_k, l1_k, r1_k, r2_k, sp, gp, zorla=True)

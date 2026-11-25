@@ -35,3 +35,8 @@
 - [Antigravity, 2026-11-25] **Pybricks `r1` Koşu 2 (`docs/loglar/2026-11-25-pb-v1-kosu2.txt`, pil `8189 mV`, değiştirilmemiş `r1`):**
   - 11,2 sn'ye kadar Koşu 1 ile aynı tempoda ve hatasız geldi (GAP 6,08 sn). `11,209 sn`'de #10 sol üst 90° köşede (`L90S`) dış sensör `L2=31` ile `SOL_BAS` tetiklendi; dış sensörler 1 stud (8 mm) önde olduğu için o an iki iç sensör beyazdı (`88/79`, `ic_birakti=True`). Yalnızca `26 ms` sonra (`11,235 sn`, robot henüz `1°` dönmüşken) 8 mm gerideki `L1` aynı köşe çizgisini gördü (`l1=8`) ve `dt_y >= 25 ms` şartı sağlanınca `SOL_BIT` dönüşü iptal etti; robot köşeden düz çıkıp `12,023 sn` `DUR_SAHA_DISI` ile durdu (`1112` yoğun kayıt eksiksiz).
   - Kök sebep kesin: 1 stud öndeki dış sensör düzeninde `ic_birakti` t=0'da True olabiliyor; dönüş çıkışı için en az `YAY_MIN_ACI = 15°` ve `YAY_MIN_MS = 55 ms` şartı konmalı. Ayrıca haritada düzlüklerde ~14° hafif yılanlama var (`KP_DC` hafif azaltılıp `K_GYRO` artırılabilir).
+- [Antigravity, 2026-11-25] **Pybricks `r1 + 15°/55ms fix` Koşu 1 (`docs/loglar/2026-11-25-pb-v1-fix-kosu1.txt`, pil `8175 mV`):**
+  - `YAY_MIN_MS=55`, `YAY_MIN_ACI=15.0`, `YAY_ZORLA_ACI=22.0` eklendi.
+  - **KUSURSUZ TUR (`0 kritik olay`):** `BITIS_ADAY` **`29,65 sn`** (`14598 mm`, `1074°`), `29,89 sn` `DUR_HAVADA` (`14708 mm`). `2776` yoğun kayıt (`556` blok, 0 eksik).
+  - **4/4 kavşak `K_IPTAL` ile düz geçildi** (yön sapmaları `+1°, +1°, -7°, +3°`), `0` ters dönüş, `0` düzlük düzeltmesi, jiroskop kayması `0°`, #10 sol üst köşe (`11,14 sn`) tertemiz dönüldü. (Not: bitiş çizgisinden hemen kaldırıldığı için DTW `13900 / 14096 mm` gördü.)
+  - Sırada: bu sağlam tabanı dondurup **2. vitese** (hedef `~24 sn` -> ardından `~21 sn`) çıkmak için Kuzey'in onayı bekleniyor.
