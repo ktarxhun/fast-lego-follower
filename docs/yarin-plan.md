@@ -81,4 +81,6 @@ Bu dosya, 25 Kasım 2026 akşamı yapılan çalışmaların unutulmaması ve yar
 - Simülasyon logları: `docs/loglar/sim/`
 - Kalıcı görseller: `docs/analiz/`
 - Proje günlüğü: `AGENTS.md`
-- 3D model klasörü (planlandı, 26 Kas): `docs/tasarim/` (Kuzey LeoCAD ile robotu `.ldr` / `.mpd` formatında modelleyip ekleyecek; sensör konumları, iz genişliği, 25x25x25 cm kural kontrolü ve ağırlık merkezi doğrudan bu dosyadan okunacak).
+- 3D LeoCAD tasarımları (hazır, 25 Kas, adım adım `0 STEP` yapım kılavuzlu, 4'er açıdan render doğrulandı):
+  - Robot A (1:1 doğrudan tahrik, 137 parça, 8 adım, `142 x 96 x 215 mm`, iz `128 mm`): `docs/tasarim/bogazici3_1to1_hiz.mpd` ve `docs/tasarim/render/a_*.png`
+  - Robot B (`1,40x` `28T->20T` çift yataklamalı dişli roket, 193 parça, 10 adım, `200 x 120 x 216 mm`, iz `144 mm`): `docs/tasarim/bogazici3_disli_roket.mpd` ve `docs/tasarim/render/b_*.png`
