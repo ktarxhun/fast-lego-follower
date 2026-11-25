@@ -81,3 +81,4 @@ Bu dosya, 25 Kasım 2026 akşamı yapılan çalışmaların unutulmaması ve yar
 - Simülasyon logları: `docs/loglar/sim/`
 - Kalıcı görseller: `docs/analiz/`
 - Proje günlüğü: `AGENTS.md`
+- 3D model klasörü (planlandı, 26 Kas): `docs/tasarim/` (Kuzey LeoCAD ile robotu `.ldr` / `.mpd` formatında modelleyip ekleyecek; sensör konumları, iz genişliği, 25x25x25 cm kural kontrolü ve ağırlık merkezi doğrudan bu dosyadan okunacak).
