@@ -21,5 +21,8 @@
 - **Fiziksel ölçüler:** 88 mm tekerlek (1:1 doğrudan tahrik, 0,768 mm/deg), ~143 mm iz genişliği. Orijinal bellenimde %100 PWM ile boşta 1175 deg/s (`902 mm/s`) ölçülmüştü; Pybricks'te `dc()` ve `hub.imu.angular_velocity()` ile gerçek pist hızı ve dönüş tepkisi ölçülecek.
 
 ## Güncel Durum ve Sıradaki Adım [Antigravity, 2026-11-25]
-- Repo ilk kurulumu tamamlandı, analiz araçları (`scripts/kazak_analiz.py`, `saha_olcu.json`, `saha-fibonacci-klasik.pdf`) taşındı.
-- İlk test: `tests/kalibre_sensor.py` (motorlar kapalı) ile Pybricks `ColorSensor.reflection()` ölçeğinde 4 sensörün gerçek beyaz, siyah ve havada değerleri ölçülecek. Ardından `main.py` yazılıp ilk pist koşuları alınacak.
+- [Antigravity, 2026-11-25] GitHub private repo oluşturuldu ve bağlandı: `https://github.com/ktarxhun/fast-lego-follower`.
+- [Antigravity, 2026-11-25] Otomatik yerinde kalibrasyon (`tests/oto_kalibre.py`, pil `8266 mV`) başarıyla tamamlandı:
+  - Sensör ham değerleri (siyah / beyaz / aralık): `L2(C)` `7.2 / 56.2` (`49.0`), `L1(A)` `7.1 / 61.3` (`54.2`), `R1(B)` `8.0 / 66.0` (`58.0`), `R2(D)` `7.0 / 57.7` (`50.7`).
+  - Motor ve IMU yönü doğrulandı: `Port.E` (`CCW`) sol, `Port.F` (`CW`) sağ; sola komut `(-35, +35)` -> `heading` negatif (`-13.3°`), `angular_velocity(Axis.Z)` pozitif (`+158.4 deg/s`); sağa komut `(+35, -35)` -> `angular_velocity(Axis.Z)` negatif (`-161.7 deg/s`).
+- [Antigravity, 2026-11-25] İlk Pybricks sürüş kodu `main.py` yazıldı ve `--no-start` ile `kuzeyking` flash belleğine derlenip yüklendi (`7.44 KB`): sensör başına `0-100` normalizasyon, `dc()` doğrudan PWM (`TEMEL_DC=62`, `DUZ_MAX_DC=76`, `YAY_DIS_DC=88`), 2 ms kontrol döngüsü, donanım gyro sönümlemesi (`K_GYRO=0.10`), dönüş başında 45 ms aktif ters fren (`-38%`), 35 ms kavşak iptali (`K_IPTAL`), ok tuşuyla (`DUR_DUGME`) ve havada (`DUR_HAVADA`) tam `KZD` kayıt dökümü (`kazak_analiz.py` uyumlu). İlk pist koşusu için Kuzey'in hazır onayı bekleniyor.
