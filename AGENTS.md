@@ -66,3 +66,12 @@
 - [Antigravity, 2026-11-25] **Görsel ayrımı + proje klasörü kaydı + `v2.3` (3. Vites) hazırlandı:**
   - `scripts/kazak_analiz.py` güncellendi: `*_kart.png` artık yalnız numaralı harita + koşu özeti (`Kaynak:` yazısı ve alt tablo kaldırıldı), `*_donusler.png` ise tüm dönüşleri ayrı temiz görsel olarak üretiyor. `.gitignore`'dan `docs/analiz/*.png` çıkarıldı; loglar `docs/loglar/`, görseller `docs/analiz/` altında kalıcı proje dosyası olarak saklanıyor.
   - `main.py` **3. Vites (`v2.3`)** için hazırlandı (henüz çalıştırılmadı, Kuzey'in hazır onayı bekleniyor): `TEMEL_DC=86`, `DUZ_MAX_DC=100`, `DUZ_RAMPA_10MS=4`, `KAVSAK_DC=84`, `K_GYRO=0.16`, `MAX_DUZ_DC=60`, `YAY_DIS_DC=100`, `YAY_IC_NORMAL=-15`, `YAY_IC_KESKIN=-22`, `CIKIS_MAX_MS=55 / CIKIS_DIS_DC=0`.
+- [Antigravity, 2026-11-25] **`v2.3` Koşu 1 (`docs/loglar/2026-11-25-pb-v23-kosu1.txt`, pil `8025 mV`, `86/100` düz, `100 / -15 / -22` dönüş):**
+  - **Kuzey'in gözlemi (%100 telemetriyle doğrulandı): "robot patinaj çekti, tekerleri kaydı".**
+  - **İyi haber (100% düzlük süper!):** İlk düzlükte `800-840 mm/s` (`1000-1090 deg/s`) hızla `0..-2°` ip gibi gidip 1. köşeye **`1,33 sn`**'de ulaştı (`v2.2`: `1,50 sn`, `r2`: `1,82 sn`).
+  - **Kritik fizik bulgusu (4 koşu karşılaştırması, Köşe #1 `10 L90C`):**
+    - `r2` (`-38% / 88%`): `263 ms`, `54,7°` (`208 deg/s`), `93 mm` yol -> toplam dönüşler `9,2 sn`
+    - `v2.2` (`-100% / 98% / 0`): `356 ms`, `75,4°` (`212 deg/s`), `143 mm` yol -> toplam dönüşler `10,1 sn`
+    - `v2.3` (`-100% / 100% / -22%`): `425 ms`, `89,1°` (`210 deg/s`), `168 mm` yol -> toplam dönüşler `11,4 sn`, **%31 patinaj**, `H1/H2/H3` kayma kaynaklı 3 kritik olay (`26,1 sn DUR_SAHA_DISI`, `2407` örnek eksiksiz).
+  - **Kesin sonuç:** Bu pistte tekerlerin statik tutunma tavanı `~210 deg/s`. Dönüşte dış tekeri `%100`'e zorlamak ve iç tekeri `-100%` / `-22%` geri çekmek açısal hızı hiç artırmıyor, sadece statik tutunmayı kırıp patinaja düşürüyor ve virajdan dışa taşırıp dönüşleri yavaşlatıyor.
+  - **Sıradaki adım (`v2.4` Tutunma Odaklı Hızlı Profil):** Düzlükte yüksek hızı koru (`TEMEL 82% / DUZ_MAX 96-100%`), ama dönüşte tutunma sınırının içinde kal (`YAY_DIS_DC: 100 -> 84-86%`, `YAY_FREN_DC: -100 -> -50% / 40 ms`, `YAY_IC = 0` `brake()` -> sıfır patinaj) + lastikleri nemli bez/bantla temizlemek tutunma tavanını fiziksel olarak yükseltir.
