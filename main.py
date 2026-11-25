@@ -26,19 +26,19 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.2: Gecikmesiz Fren + Temiz Cikis + Tek Taraf Koruma] ---
-TEMEL_DC = 74.0          # Donus cikisi temel PWM
-DUZ_MAX_DC = 88.0        # Duzlukte rampa tavani
-DUZ_RAMPA_10MS = 2.0     # Her 10 ms'de PWM artisi (74 -> 88 ~70 ms)
-KAVSAK_DC = 74.0         # Kavsak gecis PWM
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.3: 3. Vites - 86/100 Duz + Kontrollu Ters Ic Teker] ---
+TEMEL_DC = 86.0          # Donus cikisi temel PWM
+DUZ_MAX_DC = 100.0       # Duzlukte tam gaz (%100 PWM)
+DUZ_RAMPA_10MS = 4.0     # Her 10 ms'de PWM artisi (86 -> 100 ~35 ms)
+KAVSAK_DC = 84.0         # Kavsak gecis PWM
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI ---
 KP_DC = 0.36             # Ic sensor farki (l1 - r1) oransal kazanci
 KD_DC = 0.18             # 10 ms pencereli turev kazanci
 DIS_GRI_KAZANC = 0.20    # Dis sensor gri bolgedeyken (35..82) erken yumusak duzeltme
-K_GYRO = 0.15            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (%/deg/s)
+K_GYRO = 0.16            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (%/deg/s)
 OLU_BANT = 5             # Gurultu olu bandi
-MAX_DUZ_DC = 56.0        # PD duzeltme ust siniri
+MAX_DUZ_DC = 60.0        # PD duzeltme ust siniri
 
 # --- NORMALIZE SENSOR ESIKLERI (0=siyah, 100=beyaz) ---
 SIYAH_ESIK = 45          # Ic sensor siyah esigi
@@ -56,16 +56,16 @@ SAHA_DISI_MS = 45        # 3x daha hizli masa kenari kesme
 KAYIP_DUR_MS = 2500
 MAX_SURE_MS = 55000
 
-# --- GECIKMESIZ FRENLI DONUS + SERT CIKIS HIZ ESITLEME [v2.2] ---
-YAY_DIS_DC = 98.0        # Dis teker PWM (%98)
-YAY_FREN_DC = -100.0     # Ic teker tam ters fren (erken kesilir, -390 deg/s geri kacma biter!)
+# --- GECIKMESIZ FRENLI HIZLI DONUS + SERT CIKIS HIZ ESITLEME [v2.3] ---
+YAY_DIS_DC = 100.0       # Dis teker tam gaz (%100)
+YAY_FREN_DC = -100.0     # Ic teker tam ters fren (48 ms / 450 deg/s'de kesilir)
 YAY_FREN_DUR_HIZ = 450   # deg/s: speed() 35 ms gecikmeli -> 450'de kesilince teker tam 0'da durur
-YAY_FREN_MAX_MS = 48     # Fren sure siniri (ms): 48 ms'de -100% biter, brake()'e gecer
-YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake()
-YAY_IC_KESKIN_DC = 0.0   # 2. asama keskin kose: 0 = motor.brake() (geri donup fazladan pivot yapma)
-CIKIS_MAX_MS = 65        # Donus bitisinde duran ic tekeri hiz esitleme azami suresi (ms)
+YAY_FREN_MAX_MS = 48     # Fren sure siniri (ms)
+YAY_IC_NORMAL_DC = -15.0 # 2. asama normal kose: kontrollu hafif ters cekis (~385 deg/s donus hizi)
+YAY_IC_KESKIN_DC = -22.0 # 2. asama keskin kose: kontrollu ters cekis (v2'nin -42%'si gibi asiri degil)
+CIKIS_MAX_MS = 55        # Donus bitisinde duran/geri ic tekeri hiz esitleme azami suresi (ms)
 CIKIS_IC_DC = 100.0      # Cikis esitlemede ic tekere tam gaz
-CIKIS_DIS_DC = 0.0       # Cikis esitlemede dis tekere brake() -> -18 deg cikis savrulmasini oldur
+CIKIS_DIS_DC = 0.0       # Cikis esitlemede dis tekere brake() -> cikis savrulmasini oldur
 CIKIS_HIZ_ORAN = 0.50    # v_ic >= v_dis * 0.50 olunca normal PD'ye gec
 CIKIS_OMEGA_DUR = 55.0   # |omega| < 55 deg/s olunca normal PD'ye gec
 YAY_MIN_MS = 50          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin

@@ -9,7 +9,7 @@
   - Commit gövdesinde araç imzası (`Tool: Antigravity` / `Tool: Claude Code` / `Tool: Codex`) yazılır, `Co-Authored-By` eklenmez.
   - GitHub remote ve push sadece Kuzey'in açık onayıyla yapılır.
   - Güvenlik: Robot kullanıcı hazır demeden hareket ettirilmez.
-  - Görsel kuralı: Her saha koşusu (başarısızlar dahil) için `scripts/kazak_analiz.py` ile özet, numaralı pist haritası ve dış sensör tetik tablosu tek `_kart.png` olarak üretilip sohbete gömülür; önceki koşu varsa `--karsilastir` ile karşılaştırma PNG'si de üretilir.
+  - Görsel ve depolama kuralı (25 Kas 2026, Kuzey'in kesin kararı): Tüm ham loglar `docs/loglar/` ve tüm analiz görselleri `docs/analiz/` proje klasörlerinde saklanır ve git'e işlenir (önbellekte değil). Her saha koşusu için `scripts/kazak_analiz.py` iki ayrı, temiz görsel üretir: (1) `*_kart.png` yalnız numaralı pist haritası + koşu özeti (altta "Kaynak:" yazısı ve büyük dönüş tablosu YOK), (2) `*_donusler.png` (veya önceki koşuyla karşılaştırma için `karsilastirma_*_donusler.png`) yalnız tüm dönüşlerin listesi.
 
 ## Donanım ve Bağlantı [Antigravity, 2026-11-25]
 - **Hub:** `kuzeyking` (eski Boğaziçi 2 şasisi, Pybricks `fw 4.1.3`, `sw 1.7.0`, BLE MAC `D0:CF:AD:EA:2D:4F`, USB `0694:0009`).
@@ -63,3 +63,6 @@
   - **EN TEMİZ TAM TUR (`0 kritik olay`):** **`İLK TUR ~27,25 sn (Hub)`** (`BITIS_ADAY 27,260 sn`, `14571 mm`, `1081°`; DTW `13987/14096 mm`, bitişte hemen kaldırıldı; `2479` yoğun kayıt, 0 eksik).
   - **Tarihi çizgi kalitesi:** Tüm pistte en çok sallanan düzlük `19° -> 12°`, ilk düzlük `0,6°`, `2->1` (Koşu 2'de hata olan yer) `11,9° -> 6,0°`, `17 X` kavşağı `+21° -> 0°` (4/4 kavşak `0°, +1°, 0°, +2°`), jiroskop kayması `0°`, ortalama rota yön hatası `2,7°`.
   - **Fizik analizi (27,25 sn -> <= 21 sn yolu):** `v_ic = 0` (`brake()`) ile maksimum dönüş hızı fiziksel olarak `~308 deg/s` (dönüşler `10,1 sn`). `v2.2` temeli ray gibi sağlamlaştığı için artık (1) düz gazı `74/88 -> 86/100` bandına çıkarmak (`~-3,5 sn`), (2) dönüşlerde iç tekeri fren sonrası kontrollü `-20..-25%` ters çekip (`omega ~410 deg/s`) dönüşleri `10,1 -> ~7,5 sn`'ye indirmek (`~-2,5 sn`) ve (3) pili tam doluya (`>8300 mV`) getirmekle `21-22 sn` bandı doğrudan ulaşılabilir.
+- [Antigravity, 2026-11-25] **Görsel ayrımı + proje klasörü kaydı + `v2.3` (3. Vites) hazırlandı:**
+  - `scripts/kazak_analiz.py` güncellendi: `*_kart.png` artık yalnız numaralı harita + koşu özeti (`Kaynak:` yazısı ve alt tablo kaldırıldı), `*_donusler.png` ise tüm dönüşleri ayrı temiz görsel olarak üretiyor. `.gitignore`'dan `docs/analiz/*.png` çıkarıldı; loglar `docs/loglar/`, görseller `docs/analiz/` altında kalıcı proje dosyası olarak saklanıyor.
+  - `main.py` **3. Vites (`v2.3`)** için hazırlandı (henüz çalıştırılmadı, Kuzey'in hazır onayı bekleniyor): `TEMEL_DC=86`, `DUZ_MAX_DC=100`, `DUZ_RAMPA_10MS=4`, `KAVSAK_DC=84`, `K_GYRO=0.16`, `MAX_DUZ_DC=60`, `YAY_DIS_DC=100`, `YAY_IC_NORMAL=-15`, `YAY_IC_KESKIN=-22`, `CIKIS_MAX_MS=55 / CIKIS_DIS_DC=0`.

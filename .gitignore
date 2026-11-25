@@ -2,5 +2,3 @@ __pycache__/
 *.pyc
 .venv/
 *.tmp
-docs/analiz/*.png
-!docs/analiz/.gitkeep

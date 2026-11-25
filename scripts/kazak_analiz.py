@@ -878,28 +878,35 @@ def donus_tetik_isaretleri(harita, P, tetikler):
                         bbox={"boxstyle": "round,pad=0.19", "fc": "white", "ec": renk, "lw": 0.65})
 
 
-def donus_tetik_tablosu(fig, A, satir_alani):
+def donus_tetik_gorseli(A, cikti, ad):
+    """Yalniz tum donusleri (dis sensor tetiklerini) gosteren temiz 2. gorsel."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     tetikler = A["tetikler"]
-    yukseklik = fig.get_figheight()
-    tablo = fig.add_axes([0.03, 0.3 / yukseklik, 0.94, satir_alani / yukseklik])
+    satir_alani = max(0.8, 0.27 * (len(tetikler) + 1))
+    yukseklik = satir_alani + 1.15
+    fig = plt.figure(figsize=(13.5, yukseklik), facecolor="white")
+    tablo = fig.add_axes([0.03, 0.25 / yukseklik, 0.94, satir_alani / yukseklik])
     tablo.axis("off")
     kapsam = "İlk tur" if A["tur_ms"] is not None else ("İlk tur (Hub)" if A.get("hub_tam_tur") else "Yarım kalan koşu")
     keskin_sayi = sum(t["keskin"] for t in tetikler)
     tablo.set_title(
-        f"Dış sensör tetikleri · {kapsam} · {len(tetikler)} tetik · "
+        f"Tüm dönüşler ({ad}) · {kapsam} · {len(tetikler)} tetik · "
         f'{keskin_sayi} keskin komut · Pistte {A["beklenen_donus"]} dönüş',
-        loc="left", fontsize=13, fontweight="bold", pad=22,
+        loc="left", fontsize=14, fontweight="bold", pad=22,
     )
     tablo.text(0, 1, "Mavi yay · Turuncu keskin (aynı taraftaki iç okuma < 50) · Konumlar yaklaşık.",
-               transform=tablo.transAxes, va="bottom", fontsize=9, color="#374151")
+               transform=tablo.transAxes, va="bottom", fontsize=9.5, color="#374151")
     rows = [[n, f'{t["t"]/1000:.2f}', t["yon"], t["dis"], t["ic"],
              "Keskin" if t["keskin"] else "Yay", t["yer"]] for n, t in enumerate(tetikler, 1)]
     if rows:
-        table = tablo.table(cellText=rows, colLabels=["No", "sn", "Yön", "Dış", "İç", "r2 türü", "Tahmini yer"],
+        table = tablo.table(cellText=rows, colLabels=["No", "sn", "Yön", "Dış", "İç", "Tür", "Tahmini yer"],
                             colWidths=[0.07, 0.09, 0.09, 0.07, 0.07, 0.12, 0.49], cellLoc="left",
                             bbox=[0, 0, 1, 1])
         table.auto_set_font_size(False)
-        table.set_fontsize(9)
+        table.set_fontsize(9.5)
         for (r, c), cell in table.get_celld().items():
             cell.set_edgecolor("#e5e7eb")
             if r == 0:
@@ -909,10 +916,14 @@ def donus_tetik_tablosu(fig, A, satir_alani):
                 cell.set_text_props(color="#a53e10", weight="bold")
     else:
         tablo.text(0, 0.97, "Dönüş başlangıcı kaydedilmedi.", va="top", fontsize=12)
+    p = cikti / ("%s_donusler.png" % ad)
+    fig.savefig(p, dpi=120)
+    plt.close(fig)
+    return p
 
 
 def kart(img, R, orn, H, P, A, cikti, ad):
-    """Tek bakista kosu ozeti: solda saha ve yol, sagda tur suresi, sayilar ve hatalar."""
+    """Tek bakista kosu ozeti (1. gorsel): solda numarali pist haritasi, sagda ozet. Kaynak yazisi ve alt tablo yok."""
     import textwrap
     import matplotlib
     matplotlib.use("Agg")
@@ -925,14 +936,8 @@ def kart(img, R, orn, H, P, A, cikti, ad):
     donus_s = sum(d["sure"] for d in A["donusler"]) / 1000
     YESIL, KIRMIZI, GRI, KOYU = "#1b7f3b", "#c0392b", "#6b7280", "#111827"
 
-    ozet_yukseklik = 9.2
-    satir_alani = max(0.42, 0.22 * (len(A["tetikler"]) + 1))
-    tablo_yukseklik = satir_alani + 1.0
-    yukseklik = ozet_yukseklik + tablo_yukseklik
-    ozet_alt = (tablo_yukseklik + 0.03 * ozet_yukseklik) / yukseklik
-    ozet_oran = 0.94 * ozet_yukseklik / yukseklik
-    fig = plt.figure(figsize=(15, yukseklik), facecolor="white")
-    ax = fig.add_axes([0.025, ozet_alt, 0.37, ozet_oran])
+    fig = plt.figure(figsize=(15, 9.2), facecolor="white")
+    ax = fig.add_axes([0.025, 0.04, 0.37, 0.92])
     ax.imshow(img, cmap="gray", extent=(0, img.shape[1] * MM_PX, 0, img.shape[0] * MM_PX), vmin=0, vmax=255, alpha=0.35)
     seg = np.stack([np.column_stack([P["fx"][:-1], P["fy"][:-1]]), np.column_stack([P["fx"][1:], P["fy"][1:]])], axis=1)
     kopuk = H["kopuk"]
@@ -954,7 +959,7 @@ def kart(img, R, orn, H, P, A, cikti, ad):
     ax.axis("off")
     ax.text(10, -60, "mavi: robotun yolu   kırmızı: rota kaybı   H: analiz olayı", fontsize=8.5, color=GRI)
 
-    sag = fig.add_axes([0.43, ozet_alt, 0.56, ozet_oran])
+    sag = fig.add_axes([0.43, 0.04, 0.56, 0.92])
     sag.axis("off")
     y = 0.97
     sag.text(0, y, "Koşu özeti", fontsize=22, weight="bold", color=KOYU, va="top")
@@ -1034,11 +1039,8 @@ def kart(img, R, orn, H, P, A, cikti, ad):
                 d["t0"] / 1000, ELEMAN_AD.get(d["el"]["no"], d["el"]["ad"]), abs(d["aci"]), YON_AD[d["yon"]], d["sure"] / 1000),
                 fontsize=10.5, color=KOYU, va="top")
             y -= 0.034
-    sag.text(0, 0.0, "Kaynak: %s. Sensör ölçüleri tahmini; konum çizimi yaklaşık." % (
-        "her döngü kaydı" if A["kaynak"].startswith("YOGUN") else "seyrek canlı log (dönüş içleri yok)"), fontsize=8.5, color=GRI)
-    donus_tetik_tablosu(fig, A, satir_alani)
     p = cikti / ("%s_kart.png" % ad)
-    fig.savefig(p, dpi=100)
+    fig.savefig(p, dpi=120)
     plt.close(fig)
     return p
 
@@ -1229,7 +1231,7 @@ def rapor(args, orn, H, R, P, A, ad, cikti, img):
     p("")
     p("## Eleman gecis zamanlari (sensor dizisi eleman basina vardiginda, sn)")
     p(", ".join("%d %s %.1f" % (e["no"], e["ad"], A["gecis"][e["no"]] / 1000) for e in R["el"] if e["no"] in A["gecis"]))
-    dosyalar = [kart(img, R, orn, H, P, A, cikti, ad)]
+    dosyalar = [kart(img, R, orn, H, P, A, cikti, ad), donus_tetik_gorseli(A, cikti, ad)]
     dosyalar += ciz(img, R, orn, H, P, A, cikti, ad, geo)
     p("")
     p("Gorseller:")
