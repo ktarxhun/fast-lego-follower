@@ -26,7 +26,7 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.1: Hiz Kontrollu Fren + Cikis Esitleme] ---
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.2: Gecikmesiz Fren + Temiz Cikis + Tek Taraf Koruma] ---
 TEMEL_DC = 74.0          # Donus cikisi temel PWM
 DUZ_MAX_DC = 88.0        # Duzlukte rampa tavani
 DUZ_RAMPA_10MS = 2.0     # Her 10 ms'de PWM artisi (74 -> 88 ~70 ms)
@@ -46,7 +46,7 @@ YAY_BIT_SIYAH = 56       # 25+ deg dondukten sonra ortadan yakalanan cizgide erk
 IC_BEYAZ_ESIK = 72       # Ic sensor beyaz esigi (eski cizgiyi birakti kontrolu)
 DIS_SIYAH_ESIK = 35      # Dis sensor kose/kavsak tetik esigi
 DIS_GRI_ESIK = 82        # Dis sensor erken gri destek siniri
-KAVSAK_IPTAL_ESIK = 48   # Donusun ilk 32 ms'sinde karsi dis bunun altina inerse kavsak iptali
+KAVSAK_IPTAL_ESIK = 54   # Donusun ilk 38 ms'sinde karsi dis bunun altina inerse kavsak iptali
 
 # --- HAM (RAW) GUVENLIK ESIKLERI (siyah bant ~7.0-8.0, hava/masa disi < 3.5) ---
 HAVA_RAW_ESIK = 3.5      # 4 sensor birden bunun altindaysa havada
@@ -56,29 +56,31 @@ SAHA_DISI_MS = 45        # 3x daha hizli masa kenari kesme
 KAYIP_DUR_MS = 2500
 MAX_SURE_MS = 55000
 
-# --- HIZ KONTROLLU FRENLI DONUS + CIKIS HIZ ESITLEME [v2.1] ---
+# --- GECIKMESIZ FRENLI DONUS + SERT CIKIS HIZ ESITLEME [v2.2] ---
 YAY_DIS_DC = 98.0        # Dis teker PWM (%98)
-YAY_FREN_DC = -100.0     # Ic teker v_ic > YAY_FREN_DUR_HIZ iken tam ters fren
-YAY_FREN_DUR_HIZ = 40    # deg/s: ic teker bunun altina indiginde fren biter, asla -360'a kacmaz
-YAY_FREN_MAX_MS = 90     # Fren guvenlik sure siniri (ms)
-YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake() (r2 saglam geometri)
-YAY_IC_KESKIN_DC = -12.0 # 2. asama keskin kose: hafif tutma (asiri erken pivot yok)
-CIKIS_MAX_MS = 40        # Donus bitisinde duran ic tekeri hiz esitleme azami suresi (ms)
+YAY_FREN_DC = -100.0     # Ic teker tam ters fren (erken kesilir, -390 deg/s geri kacma biter!)
+YAY_FREN_DUR_HIZ = 450   # deg/s: speed() 35 ms gecikmeli -> 450'de kesilince teker tam 0'da durur
+YAY_FREN_MAX_MS = 48     # Fren sure siniri (ms): 48 ms'de -100% biter, brake()'e gecer
+YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: 0 = motor.brake()
+YAY_IC_KESKIN_DC = 0.0   # 2. asama keskin kose: 0 = motor.brake() (geri donup fazladan pivot yapma)
+CIKIS_MAX_MS = 65        # Donus bitisinde duran ic tekeri hiz esitleme azami suresi (ms)
 CIKIS_IC_DC = 100.0      # Cikis esitlemede ic tekere tam gaz
-CIKIS_DIS_DC = 25.0      # Cikis esitlemede dis tekere kisa dengeleme
-CIKIS_HIZ_ORAN = 0.55    # v_ic >= v_dis * 0.55 olunca normal PD'ye gec
-CIKIS_OMEGA_DUR = 65.0   # |omega| < 65 deg/s olunca normal PD'ye gec
+CIKIS_DIS_DC = 0.0       # Cikis esitlemede dis tekere brake() -> -18 deg cikis savrulmasini oldur
+CIKIS_HIZ_ORAN = 0.50    # v_ic >= v_dis * 0.50 olunca normal PD'ye gec
+CIKIS_OMEGA_DUR = 55.0   # |omega| < 55 deg/s olunca normal PD'ye gec
 YAY_MIN_MS = 50          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin
 YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme
 YAY_ZORLA_ACI = 22.0     # derece: ic sensor beyaz gormese bile bu acidan sonra yeni cizgi yakalanabilir
+YAY_DIS_CIKIS_ESIK = 45  # Donus tarafindaki dis sensor hala siyahsa (<45) erken cikma (en az 60 deg don)
+YAY_DIS_ZORLA_ACI = 60.0 # 60 deg dondukten sonra dis sensor siyah kalsa bile cikisa izin ver
 YAY_MAX_ACI = 98.0       # Normal kose/GAP aci siniri (derece)
 YAY_MAX_ACI_KESKIN = 138.0
 YAY_MAX_MS = 1500
 
 # --- KAVSAK VE ARDISIK KOSE KORUMALARI ---
-KAVSAK_IPTAL_MS = 32     # Ilk 32 ms karsi dis siyahsa kavsak -> aninda iptal
+KAVSAK_IPTAL_MS = 38     # Ilk 38 ms karsi dis siyahsa kavsak -> aninda iptal
 KAVSAK_KOR_MM = 50       # Kavsak sonrasi tek dis yoksayma mesafesi
-YAY_SONRASI_KOR_MM = 45  # Donus sonrasi sahte ters tetik korumasi
+YAY_SONRASI_KOR_MM = 45  # Donus sonrasi YALNIZ karsi dis sensoru korle (ayni taraf asla korlenmez!)
 
 # --- ACI SINIRI SONRASI TOPARLAMA ---
 GECIS_DC = 48.0
@@ -230,6 +232,7 @@ def main():
     kayip_t0 = -1
     kavsak_yol = -1000000
     yay_bit_yol = -1000000
+    yay_bit_sol = None
 
     def guncelle():
         nonlocal onceki_s, onceki_g, px, py, bitis_yazildi, yaw_top, yol_son
@@ -366,8 +369,11 @@ def main():
 
             if KAVSAK_KOR_MM > 0 and yol - kavsak_yol < KAVSAK_KOR_MM:
                 sol_dis_siyah = sag_dis_siyah = False
-            if YAY_SONRASI_KOR_MM > 0 and yol - yay_bit_yol < YAY_SONRASI_KOR_MM:
-                sol_dis_siyah = sag_dis_siyah = False
+            if YAY_SONRASI_KOR_MM > 0 and yay_bit_sol is not None and yol - yay_bit_yol < YAY_SONRASI_KOR_MM:
+                if yay_bit_sol:
+                    sag_dis_siyah = False
+                else:
+                    sol_dis_siyah = False
 
             # 2. AKTIF FRENLI HIZLI KOSE DONUSU
             if sol_dis_siyah or sag_dis_siyah:
@@ -465,8 +471,10 @@ def main():
                         ic_birakti = True
 
                     dyaw = abs(yaw_top - yaw_bas)
+                    ayni_dis_k = l2_k if sol_mu else r2_k
+                    dis_temiz = (ayni_dis_k >= YAY_DIS_CIKIS_ESIK) or (dyaw >= YAY_DIS_ZORLA_ACI)
                     bit_esik = YAY_BIT_SIYAH if dyaw >= 25.0 else SIYAH_ESIK
-                    cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
+                    cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and dis_temiz and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
                     if cikabilir and (l1_k < bit_esik or r1_k < bit_esik):
                         logla(ad + "_BIT", l2_k, l1_k, r1_k, r2_k, sp, gp, yol, zorla=True)
                         kaydet(kod, l2_k, l1_k, r1_k, r2_k, sp, gp, zorla=True)
@@ -601,6 +609,8 @@ def main():
                         if ok_dugme():
                             dugme_dur = True
                             break
+                        if (l2_k if sol_mu else r2_k) < DIS_SIYAH_ESIK:
+                            break
                     if dugme_dur:
                         dur()
                         print("KZK", sw.time(), "DUR_DUGME", 0, 0, 0, 0, 0, 0, yol, int(yaw_top))
@@ -611,6 +621,7 @@ def main():
                 dc_duz = TEMEL_DC
                 son_rampa_t = sw.time()
                 yay_bit_yol = yol
+                yay_bit_sol = sol_mu
                 continue
 
             # 3. DUZ CIZGI: Temiz PD + Dis Gri Destegi + Donanim Jiroskop Sonumlemesi
