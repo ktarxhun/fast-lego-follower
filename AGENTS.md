@@ -92,3 +92,9 @@
       - `v2.4` düzlük (`84/98%`) + `v2.2` tutunmalı hızlı dönüş (`98% / -100% 48ms / 0`) + tam dolu pil (`8350 mV` vs `8000 mV`): **`~-2,5 sn`** -> toplamda **`~21,5-23 sn`** bandı!
     - Not: Yarışma kuralı gereği hem CCW hem CW (ters yön) testi ve lastik temizliği + tam şarj yarın yapılacak.
   - Gün sonu: Kuzey robotu kapatıp okuldan ayrıldı; tüm kod, loglar ve görseller GitHub'a (`fast-lego-follower`) işlendi.
+- [Antigravity, 2026-11-25] **Şartname + 21,55 sn Rakip + F1 Akıcı Viraj Araştırması:**
+  - **Şartname (`line-follower-4sensor/docs/fibonacci-kurallari.md`):** Madde 5.6'ya göre yalnız robotun **tüm gövdesi** çizgiden koparsa +5 sn ceza var (çizgi gövde/teker altında kaldığı sürece pistten çıkmış sayılmaz). Ancak **Madde 5.6.1** çok katı: köşe kesmek / çizginin içinden dönerek yolu kısaltmak **hile sayılır ve turu geçersiz kılar**.
+  - **21,55 sn rakip video ölçümü (`line-follower-4sensor/docs/rakip-video-olcum-2026-11-20.md`):** 1:1 doğrudan tahrik + ~88 mm teker + 4 yan yana renk sensörü (bizimle neredeyse aynı donanım!). Düzlükte `800-930 mm/s` (biz zaten `806-849 mm/s`'ye ulaştık!), **12 yuvarlak virajda** (`R90C/L90C`, bazıları arası `64-92 mm`) durmadan sürekli akıcı yay çiziyor, **17 sivri köşede** ise **`0,17-0,25 sn`**'de (`~400-500 deg/s`) kısa temiz pivot yapıp `0,15 sn`'de `600+ mm/s`'ye çıkıyor.
+  - **Yarınki 2 koldan plan (`<= 21 sn`):**
+    1. **Yazılım (`v2.5`):** (a) 27/28 köşede doğrulanan dış sensörle `15-17°` erken çıkış (`~-3 sn`), (b) 12 yuvarlak virajda (yalnız dış sensör siyah, aynı taraf iç sensör beyazken) iç tekeri `0` yerine `+%12..%18` akıcı F1 yayı denemesi (`~-1,5 sn`).
+    2. **2 dakikalık mekanik/tutunma kontrolü:** Lastik temizliği + arka desteğin yan sürtünmesi + ağırlığın tahrik tekerleri üstündeki dağılımı (tutunma tavanını `262 deg/s`'den `380+ deg/s`'ye çıkarıp patinaj çekmeden rakibin `0,20 sn` keskin köşe hızına yaklaşmak).
