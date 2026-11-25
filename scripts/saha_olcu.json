@@ -1,0 +1,307 @@
+{
+ "tur_mm": 14096,
+ "elemanlar": [
+  {
+   "no": 1,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 584,
+   "bit_mm": 656,
+   "oncesi_mm": 584,
+   "yon_ok": true
+  },
+  {
+   "no": 2,
+   "ad": "L90S",
+   "aci": 90,
+   "bas_mm": 972,
+   "bit_mm": 1044,
+   "oncesi_mm": 316,
+   "yon_ok": true
+  },
+  {
+   "no": 3,
+   "ad": "L60S",
+   "aci": 58,
+   "bas_mm": 1260,
+   "bit_mm": 1324,
+   "oncesi_mm": 216,
+   "yon_ok": true
+  },
+  {
+   "no": 4,
+   "ad": "R60S",
+   "aci": -58,
+   "bas_mm": 1720,
+   "bit_mm": 1784,
+   "oncesi_mm": 396,
+   "yon_ok": true
+  },
+  {
+   "no": 5,
+   "ad": "R90C",
+   "aci": -87,
+   "bas_mm": 1992,
+   "bit_mm": 2168,
+   "oncesi_mm": 208,
+   "yon_ok": true
+  },
+  {
+   "no": 6,
+   "ad": "GAP",
+   "bas_mm": 2232,
+   "bit_mm": 2604,
+   "oncesi_mm": 64,
+   "bosluklar": 3,
+   "bosluk_mm": [
+    52,
+    52,
+    60
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "R90C",
+   "aci": -87,
+   "bas_mm": 2740,
+   "bit_mm": 2920,
+   "oncesi_mm": 572,
+   "yon_ok": true
+  },
+  {
+   "no": 8,
+   "ad": "L90C",
+   "aci": 88,
+   "bas_mm": 3348,
+   "bit_mm": 3524,
+   "oncesi_mm": 428,
+   "yon_ok": true
+  },
+  {
+   "no": 9,
+   "ad": "L90C",
+   "aci": 87,
+   "bas_mm": 3616,
+   "bit_mm": 3792,
+   "oncesi_mm": 92,
+   "yon_ok": true
+  },
+  {
+   "no": 10,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 4224,
+   "bit_mm": 4392,
+   "oncesi_mm": 432,
+   "yon_ok": true
+  },
+  {
+   "no": 11,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 5464,
+   "bit_mm": 5640,
+   "oncesi_mm": 1072,
+   "yon_ok": true
+  },
+  {
+   "no": 12,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 6156,
+   "bit_mm": 6228,
+   "oncesi_mm": 516,
+   "yon_ok": true
+  },
+  {
+   "no": 13,
+   "ad": "X",
+   "bas_mm": 6616,
+   "bit_mm": 6616,
+   "oncesi_mm": 388
+  },
+  {
+   "no": 14,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 6904,
+   "bit_mm": 6976,
+   "oncesi_mm": 676,
+   "yon_ok": true
+  },
+  {
+   "no": 15,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 7220,
+   "bit_mm": 7296,
+   "oncesi_mm": 244,
+   "yon_ok": true
+  },
+  {
+   "no": 16,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 7544,
+   "bit_mm": 7616,
+   "oncesi_mm": 248,
+   "yon_ok": true
+  },
+  {
+   "no": 17,
+   "ad": "X",
+   "bas_mm": 7908,
+   "bit_mm": 7908,
+   "oncesi_mm": 292
+  },
+  {
+   "no": 18,
+   "ad": "L90S",
+   "aci": 90,
+   "bas_mm": 8108,
+   "bit_mm": 8180,
+   "oncesi_mm": 492,
+   "yon_ok": true
+  },
+  {
+   "no": 19,
+   "ad": "R90S",
+   "aci": -91,
+   "bas_mm": 8520,
+   "bit_mm": 8592,
+   "oncesi_mm": 340,
+   "yon_ok": true
+  },
+  {
+   "no": 20,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 9132,
+   "bit_mm": 9304,
+   "oncesi_mm": 540,
+   "yon_ok": true
+  },
+  {
+   "no": 21,
+   "ad": "R90C",
+   "aci": -87,
+   "bas_mm": 9368,
+   "bit_mm": 9544,
+   "oncesi_mm": 64,
+   "yon_ok": true
+  },
+  {
+   "no": 22,
+   "ad": "L90C",
+   "aci": 88,
+   "bas_mm": 9720,
+   "bit_mm": 9896,
+   "oncesi_mm": 176,
+   "yon_ok": true
+  },
+  {
+   "no": 23,
+   "ad": "X",
+   "bas_mm": 10348,
+   "bit_mm": 10348,
+   "oncesi_mm": 452
+  },
+  {
+   "no": 24,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 10628,
+   "bit_mm": 10796,
+   "oncesi_mm": 732,
+   "yon_ok": true
+  },
+  {
+   "no": 25,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 10912,
+   "bit_mm": 11080,
+   "oncesi_mm": 116,
+   "yon_ok": true
+  },
+  {
+   "no": 26,
+   "ad": "R90C",
+   "aci": -88,
+   "bas_mm": 11260,
+   "bit_mm": 11432,
+   "oncesi_mm": 180,
+   "yon_ok": true
+  },
+  {
+   "no": 27,
+   "ad": "X",
+   "bas_mm": 11664,
+   "bit_mm": 11664,
+   "oncesi_mm": 232
+  },
+  {
+   "no": 28,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 12008,
+   "bit_mm": 12080,
+   "oncesi_mm": 576,
+   "yon_ok": true
+  },
+  {
+   "no": 29,
+   "ad": "R45S",
+   "aci": -44,
+   "bas_mm": 12244,
+   "bit_mm": 12308,
+   "oncesi_mm": 164,
+   "yon_ok": true
+  },
+  {
+   "no": 30,
+   "ad": "L90S",
+   "aci": 90,
+   "bas_mm": 12632,
+   "bit_mm": 12704,
+   "oncesi_mm": 324,
+   "yon_ok": true
+  },
+  {
+   "no": 31,
+   "ad": "R90S",
+   "aci": -91,
+   "bas_mm": 13020,
+   "bit_mm": 13096,
+   "oncesi_mm": 316,
+   "yon_ok": true
+  },
+  {
+   "no": 32,
+   "ad": "L90S",
+   "aci": 90,
+   "bas_mm": 13412,
+   "bit_mm": 13484,
+   "oncesi_mm": 316,
+   "yon_ok": true
+  },
+  {
+   "no": 33,
+   "ad": "R45S",
+   "aci": -44,
+   "bas_mm": 13808,
+   "bit_mm": 13868,
+   "oncesi_mm": 324,
+   "yon_ok": true
+  },
+  {
+   "no": 34,
+   "ad": "R90S",
+   "aci": -90,
+   "bas_mm": 13988,
+   "bit_mm": 14064,
+   "oncesi_mm": 120,
+   "yon_ok": true
+  }
+ ]
+}
