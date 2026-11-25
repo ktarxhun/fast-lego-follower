@@ -883,7 +883,7 @@ def donus_tetik_tablosu(fig, A, satir_alani):
     yukseklik = fig.get_figheight()
     tablo = fig.add_axes([0.03, 0.3 / yukseklik, 0.94, satir_alani / yukseklik])
     tablo.axis("off")
-    kapsam = "İlk tur" if A["tur_ms"] is not None else "Yarım kalan koşu"
+    kapsam = "İlk tur" if A["tur_ms"] is not None else ("İlk tur (Hub)" if A.get("hub_tam_tur") else "Yarım kalan koşu")
     keskin_sayi = sum(t["keskin"] for t in tetikler)
     tablo.set_title(
         f"Dış sensör tetikleri · {kapsam} · {len(tetikler)} tetik · "
@@ -966,6 +966,11 @@ def kart(img, R, orn, H, P, A, cikti, ad):
         baslik = "İLK TUR %.2f sn" % (A["tur_ms"] / 1000)
         renk_b = "#b45309" if ilk_tur_olay else YESIL
         alt = "Analiz olayları  •  İlk tur %d  •  Tur sonrası %d" % (ilk_tur_olay, sonraki_olay)
+    elif A.get("hub_tam_tur"):
+        baslik = "İLK TUR ~%.2f sn (Hub)" % (A["bitis_aday_ms"] / 1000)
+        renk_b = YESIL
+        alt = "Hub BITIS_ADAY %.2f sn  •  DTW %.0f/%.0f mm (erken kaldırma)  •  0 olay" % (
+            A["bitis_aday_ms"] / 1000, A["s_ilerleme"], A["rota_L"])
     else:
         baslik, renk_b = "TUR TAMAMLANMADI", KIRMIZI
         ilk = A["kritik"][0]["t0"] / 1000 if A["kritik"] else None
@@ -1085,7 +1090,14 @@ def kosu_analiz(args, log, kosu_no, img, ref, olcu):
         else:
             birlesik.append(dict(o))
     A["kritik"] = birlesik[: args.max_olay]
-    A.update({"kaynak": kaynak, "yon": yon, "geo": geo, "hiz_ortalama": float(np.nanmean(np.abs(H["yh_q"])))})
+    t0_log = orn[0]["t"] if orn else 0.0
+    bitis_aday = next((float(t) - t0_log for t, m, _ in kosu["satirlar"] if m == "BITIS_ADAY"), None)
+    s_ilerleme = float(np.nanmax(H["s"]) - H["s"][0]) if len(H["s"]) else 0.0
+    hub_tam_tur = (A["tur_ms"] is None and bitis_aday is not None and not A["kritik"] and s_ilerleme >= R["L"] - 250.0)
+    A.update({
+        "kaynak": kaynak, "yon": yon, "geo": geo, "hiz_ortalama": float(np.nanmean(np.abs(H["yh_q"]))),
+        "bitis_aday_ms": bitis_aday, "s_ilerleme": s_ilerleme, "rota_L": float(R["L"]), "hub_tam_tur": hub_tam_tur,
+    })
     return orn, H, R, P, A
 
 
@@ -1143,6 +1155,9 @@ def rapor(args, orn, H, R, P, A, ad, cikti, img):
         A["hiz_ortalama"], H.get("kayma_derece", 0.0)))
     if A["tur_ms"]:
         p("TUR SURESI: %.2f sn." % (A["tur_ms"] / 1000))
+    elif A.get("hub_tam_tur"):
+        p("TUR SURESI: ~%.2f sn (Hub BITIS_ADAY; DTW %.0f / %.0f mm, erken kaldirma)." % (
+            A["bitis_aday_ms"] / 1000, A["s_ilerleme"], A["rota_L"]))
     else:
         p("TUR SURESI: TAMAMLANMADI (sensor dizisi rotada %.0f / %.0f mm ilerledi)." % (np.nanmax(H["s"]) - H["s"][0], R["L"]))
     p("Son durum: %s. Donus %d (kose %d, duzlukte duzeltme %d, kavsakta %d, ters taraf kipirtisi %d, TERS %d), donuslerde toplam %.1f sn. Ani teker komut degisimi %d (%.1f/sn)." % (
@@ -1230,7 +1245,7 @@ def rapor(args, orn, H, R, P, A, ad, cikti, img):
     return metin
 
 
-def donus_karsilastirma_gorseli(eski, yeni, ad1, ad2, cikti):
+def donus_karsilastirma_gorseli(eski, yeni, ad1, ad2, cikti, etiket1=None, etiket2=None):
     """Her koşunun numaralarını koruyarak tetikleri tahmini pist yerine göre hizala."""
     import matplotlib.pyplot as plt
 
@@ -1256,9 +1271,14 @@ def donus_karsilastirma_gorseli(eski, yeni, ad1, ad2, cikti):
     ax.axis("off")
     ax.axhspan(-1.35, 0, color="#e7eef8")
     ax.text(0.015, -0.94, "Yaklaşık pist yeri", va="center", fontsize=11, weight="bold")
-    for x, etiket, ad, analiz in ((0.33, "Önceki", ad1, eski), (0.665, "Yeni", ad2, yeni)):
+    for x, etiket, ad, analiz in ((0.33, "Önceki", etiket1 or ad1, eski), (0.665, "Yeni", etiket2 or ad2, yeni)):
         ms = analiz["tur_ms"]
-        sure = f"İlk tur {ms / 1000:.2f} sn" if ms is not None else "Tur tamamlanmadı"
+        if ms is not None:
+            sure = f"İlk tur {ms / 1000:.2f} sn"
+        elif analiz.get("hub_tam_tur"):
+            sure = f"İlk tur ~{analiz['bitis_aday_ms'] / 1000:.2f} sn (Hub)"
+        else:
+            sure = "Tur tamamlanmadı"
         ax.text(x, -1.01, f'{etiket}  •  {sure}  •  {len(analiz["tetikler"])} tetik',
                 va="center", fontsize=11, weight="bold")
         ax.text(x, -0.43, ad, va="center", fontsize=8, color="#374151")
@@ -1344,10 +1364,11 @@ def main():
     orn, H, R, P, A = kosu_analiz(args, args.log, args.kosu, img, ref, olcu)
     print(rapor(args, orn, H, R, P, A, ad, cikti, img))
     if args.karsilastir:
+        etiket1 = Path(args.log).stem + ("" if args.kosu == -1 else "_k%d" % args.kosu)
         ad2 = Path(args.karsilastir).stem + ("" if args.kosu2 == -1 else "_k%d" % args.kosu2)
         orn2, H2, R2, P2, A2 = kosu_analiz(args, args.karsilastir, args.kosu2, img, ref, olcu)
         rapor(args, orn2, H2, R2, P2, A2, ad2, cikti, img)
-        gorsel = donus_karsilastirma_gorseli(A, A2, ad, ad2, cikti)
+        gorsel = donus_karsilastirma_gorseli(A, A2, ad, ad2, cikti, etiket1=etiket1, etiket2=ad2)
         metin = karsilastir(A, A2, R, ad, ad2)
         metin += f"\n\n[Numaralı dönüş karşılaştırması]({gorsel.name})"
         (cikti / ("karsilastirma_%s__%s.md" % (ad, ad2))).write_text(metin + "\n", encoding="utf-8")
