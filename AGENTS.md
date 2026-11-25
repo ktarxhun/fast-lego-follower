@@ -40,3 +40,7 @@
   - **KUSURSUZ TUR (`0 kritik olay`):** `BITIS_ADAY` **`29,65 sn`** (`14598 mm`, `1074°`), `29,89 sn` `DUR_HAVADA` (`14708 mm`). `2776` yoğun kayıt (`556` blok, 0 eksik).
   - **4/4 kavşak `K_IPTAL` ile düz geçildi** (yön sapmaları `+1°, +1°, -7°, +3°`), `0` ters dönüş, `0` düzlük düzeltmesi, jiroskop kayması `0°`, #10 sol üst köşe (`11,14 sn`) tertemiz dönüldü. (Not: bitiş çizgisinden hemen kaldırıldığı için DTW `13900 / 14096 mm` gördü.)
   - Sırada: bu sağlam tabanı dondurup **2. vitese** (hedef `~24 sn` -> ardından `~21 sn`) çıkmak için Kuzey'in onayı bekleniyor.
+- [Antigravity, 2026-11-25] **Pybricks `r1 + 15°/55ms fix` Koşu 2 (`docs/loglar/2026-11-25-pb-v1-fix-kosu2.txt`, pil `8151 mV`):**
+  - **OTOMATİK DOĞRULANMIŞ TEMİZ TAM TUR: `29,86 sn`** (`BITIS_ADAY 29,435 sn`, `DUR_HAVADA 30,004 sn`, `2786` yoğun kayıt / `558` blok, 0 eksik).
+  - **0 kritik olay, 4/4 kavşak `K_IPTAL` ile düz geçildi** (`-1°, +2°, -2°, +4°`), `0` ters dönüş, `0` düzlük düzeltmesi, jiroskop kayması `-1°`, son köşe `29,05 sn` (Koşu 1 ile **`0,01 sn`** fark!).
+  - Düzeltme sonrası **2/2 arka arkaya kusursuz tur** (`29,65` ve `29,86 sn`). Sırada 2. vites (~23-24 sn hedefi) veya 3. doğrulama koşusu (Kuzey seçecek).
