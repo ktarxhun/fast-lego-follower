@@ -43,11 +43,15 @@ class PybricksSimWorld:
                  max_sure_ms=42000, sensor_ileri=85.0, dis_one=8.0,
                  ic_y=12.0, dis_y=36.0, sensor_r=4.5, stop_after_lap_mm=450.0,
                  log_buf=None, iz_mm=IZ_MM, vmax_ref_deg=1095.0,
-                 port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E"):
+                 port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E",
+                 disli_oran=1.0, beyaz_oran=0.90):
         self.img = img
         self.sol_port = sol_port
         self.cal_min = tuple(cal_min)
         self.cal_max = tuple(cal_max)
+        self.disli_oran = float(disli_oran)
+        self.mm_derece = MM_DERECE * self.disli_oran
+        self.beyaz_oran = float(beyaz_oran)
         self.H_px, self.W_px = img.shape
         self.x = float(x0)
         self.y = float(y0)
@@ -142,8 +146,8 @@ class PybricksSimWorld:
             self.v_hist[i].append(prev + (self.v[i] - prev) * alpha)
 
         # Differential drive kinematics + calibrated tire traction & rotational inertia
-        vs_mm = self.v[0] * MM_DERECE
-        vg_mm = self.v[1] * MM_DERECE
+        vs_mm = self.v[0] * self.mm_derece
+        vg_mm = self.v[1] * self.mm_derece
         v_lin = 0.5 * (vs_mm + vg_mm)
         om_enc_rad = (vg_mm - vs_mm) / self.iz_mm
         om_enc_deg = math.degrees(om_enc_rad)
@@ -170,7 +174,7 @@ class PybricksSimWorld:
         self.h += om_real_rad * dt
         self.x += v_lin * math.cos(self.h) * dt
         self.y += v_lin * math.sin(self.h) * dt
-        self.total_yol = 0.5 * (abs(self.ang[0]) + abs(self.ang[1])) * MM_DERECE
+        self.total_yol = 0.5 * (abs(self.ang[0]) + abs(self.ang[1])) * self.mm_derece
 
     def read_reflection(self, port_name):
         sx, sy, idx = self.sensor_pos[port_name]
@@ -191,8 +195,8 @@ class PybricksSimWorld:
         if cnt == 0:
             return 1.5
         gray = acc / cnt / 255.0
-        # Real sensor reads ~88% on white mat due to ambient/calibration margin
-        return self.cal_min[idx] + gray * 0.90 * (self.cal_max[idx] - self.cal_min[idx])
+        # Real sensor reads ~88-99% on white mat depending on sensor height
+        return self.cal_min[idx] + gray * self.beyaz_oran * (self.cal_max[idx] - self.cal_min[idx])
 
 
 def make_pybricks_modules(world):
@@ -397,14 +401,16 @@ def start_pose(yon="ccw", bas_mm=5350.0, sensor_ileri=85.0):
 def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0,
             sensor_ileri=85.0, max_sure_ms=42000, log_out=None,
             iz_mm=IZ_MM, dis_one=8.0, ic_y=12.0, dis_y=36.0, vmax_ref_deg=1095.0,
-            port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E"):
+            port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E",
+            disli_oran=1.0, sensor_r=4.5, beyaz_oran=0.90):
     img, x0, y0, h0 = start_pose(yon=yon, bas_mm=bas_mm, sensor_ileri=sensor_ileri)
     buf = io.StringIO()
     world = PybricksSimWorld(
         img, x0, y0, h0, pil_mv=pil_mv, grip_omega=grip_omega,
         sensor_ileri=sensor_ileri, max_sure_ms=max_sure_ms, log_buf=buf,
         iz_mm=iz_mm, dis_one=dis_one, ic_y=ic_y, dis_y=dis_y, vmax_ref_deg=vmax_ref_deg,
-        port_sira=port_sira, cal_min=cal_min, cal_max=cal_max, sol_port=sol_port
+        port_sira=port_sira, cal_min=cal_min, cal_max=cal_max, sol_port=sol_port,
+        disli_oran=disli_oran, sensor_r=sensor_r, beyaz_oran=beyaz_oran
     )
     mods = make_pybricks_modules(world)
     saved_mods = {k: sys.modules.get(k) for k in mods}
@@ -455,6 +461,9 @@ def main():
     ap.add_argument("--cal-min", default=None, help="Virgullu ham siyah degerleri, L2,L1,R1,R2 sirasinda")
     ap.add_argument("--cal-max", default=None, help="Virgullu ham beyaz degerleri, L2,L1,R1,R2 sirasinda")
     ap.add_argument("--sol-port", default="E", help="Sol tekerin motor portu (kuzeyking E, pyb-3 F)")
+    ap.add_argument("--disli-oran", type=float, default=1.0, help="Disli hiz carpani (1:1=1.0, pyb-3 28T->20T=1.40)")
+    ap.add_argument("--sensor-r", type=float, default=4.5, help="Sensor gorus noktasi yaricapi (mm; alcak sensor ~2.0)")
+    ap.add_argument("--beyaz-oran", type=float, default=0.90, help="Zemin beyaz yansima orani (0.90-0.99)")
     ap.add_argument("--sure", type=int, default=42000)
     ap.add_argument("--log", required=True)
     args = ap.parse_args()
@@ -464,6 +473,8 @@ def main():
                           iz_mm=args.iz, dis_one=args.dis_one, ic_y=args.ic_y,
                           dis_y=args.dis_y, vmax_ref_deg=args.vmax_ref,
                           port_sira=args.port_sira, sol_port=args.sol_port,
+                          disli_oran=args.disli_oran, sensor_r=args.sensor_r,
+                          beyaz_oran=args.beyaz_oran,
                           cal_min=tuple(float(x) for x in args.cal_min.split(",")) if args.cal_min else CAL_MIN,
                           cal_max=tuple(float(x) for x in args.cal_max.split(",")) if args.cal_max else CAL_MAX)
     print(f"Sim bitti: t={world.t_ms/1000:.2f}s, yol={world.total_yol:.0f}mm, bitis_aday={world.bitis_t/1000 if world.bitis_t else None}")
