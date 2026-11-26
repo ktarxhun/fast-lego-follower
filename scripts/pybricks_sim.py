@@ -42,7 +42,7 @@ class PybricksSimWorld:
     def __init__(self, img, x0, y0, h0_rad, pil_mv=8050, grip_omega=315.0,
                  max_sure_ms=42000, sensor_ileri=85.0, dis_one=8.0,
                  ic_y=12.0, dis_y=36.0, sensor_r=4.5, stop_after_lap_mm=450.0,
-                 log_buf=None):
+                 log_buf=None, iz_mm=IZ_MM, vmax_ref_deg=1095.0):
         self.img = img
         self.H_px, self.W_px = img.shape
         self.x = float(x0)
@@ -53,6 +53,8 @@ class PybricksSimWorld:
         self.max_sure_ms = float(max_sure_ms)
         self.pil_mv = int(pil_mv)
         self.grip_omega = float(grip_omega)  # deg/s max sustained turn rate
+        self.iz_mm = float(iz_mm)
+        self.vmax_ref_deg = float(vmax_ref_deg)
         self.stop_after_lap_mm = float(stop_after_lap_mm)
         self.log_buf = log_buf
 
@@ -67,7 +69,7 @@ class PybricksSimWorld:
 
         # Motor state: index 0=Left(E), 1=Right(F)
         # Calibrated from real r2 (29.86s) / v2.2 (27.25s) / v2.4 (28.44s) KZD logs: ~1095 deg/s @ 100% DC, 8050 mV
-        self.v_max_deg = 1095.0 * (self.pil_mv / 8050.0)
+        self.v_max_deg = self.vmax_ref_deg * (self.pil_mv / 8050.0)
         self.v = [0.0, 0.0]          # true wheel angular speed (deg/s)
         self.ang = [0.0, 0.0]        # wheel angle (deg)
         self.cmd_mode = ["brake", "brake"]  # "dc", "brake", "hold", "stop"
@@ -137,7 +139,7 @@ class PybricksSimWorld:
         vs_mm = self.v[0] * MM_DERECE
         vg_mm = self.v[1] * MM_DERECE
         v_lin = 0.5 * (vs_mm + vg_mm)
-        om_enc_rad = (vg_mm - vs_mm) / IZ_MM
+        om_enc_rad = (vg_mm - vs_mm) / self.iz_mm
         om_enc_deg = math.degrees(om_enc_rad)
 
         abs_om = abs(om_enc_deg)
@@ -157,7 +159,7 @@ class PybricksSimWorld:
 
         # Slight forward understeer during heavy tire slip (patinaj)
         if slip_excess > 45.0:
-            v_lin += 0.30 * (slip_excess - 45.0) * (IZ_MM / 180.0)
+            v_lin += 0.30 * (slip_excess - 45.0) * (self.iz_mm / 180.0)
 
         self.h += om_real_rad * dt
         self.x += v_lin * math.cos(self.h) * dt
@@ -387,12 +389,14 @@ def start_pose(yon="ccw", bas_mm=5350.0, sensor_ileri=85.0):
 
 
 def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0,
-            sensor_ileri=85.0, max_sure_ms=42000, log_out=None):
+            sensor_ileri=85.0, max_sure_ms=42000, log_out=None,
+            iz_mm=IZ_MM, dis_one=8.0, ic_y=12.0, dis_y=36.0, vmax_ref_deg=1095.0):
     img, x0, y0, h0 = start_pose(yon=yon, bas_mm=bas_mm, sensor_ileri=sensor_ileri)
     buf = io.StringIO()
     world = PybricksSimWorld(
         img, x0, y0, h0, pil_mv=pil_mv, grip_omega=grip_omega,
-        sensor_ileri=sensor_ileri, max_sure_ms=max_sure_ms, log_buf=buf
+        sensor_ileri=sensor_ileri, max_sure_ms=max_sure_ms, log_buf=buf,
+        iz_mm=iz_mm, dis_one=dis_one, ic_y=ic_y, dis_y=dis_y, vmax_ref_deg=vmax_ref_deg
     )
     mods = make_pybricks_modules(world)
     saved_mods = {k: sys.modules.get(k) for k in mods}
@@ -434,12 +438,19 @@ def main():
     ap.add_argument("--pil-mv", type=int, default=8050)
     ap.add_argument("--grip", type=float, default=300.0, help="Zemin tutunma tavan acisal hizi (deg/s)")
     ap.add_argument("--ileri", type=float, default=85.0, help="Ic sensorlerin aksa uzakligi (mm)")
+    ap.add_argument("--iz", type=float, default=IZ_MM, help="Etkin iz genisligi (mm)")
+    ap.add_argument("--dis-one", type=float, default=8.0, help="Dis sensorlerin iclere gore one farki (mm)")
+    ap.add_argument("--ic-y", type=float, default=12.0, help="Ic sensor yanal mesafesi (+-mm)")
+    ap.add_argument("--dis-y", type=float, default=36.0, help="Dis sensor yanal mesafesi (+-mm)")
+    ap.add_argument("--vmax-ref", type=float, default=1095.0, help="8050 mV referans motor hizi (deg/s)")
     ap.add_argument("--sure", type=int, default=42000)
     ap.add_argument("--log", required=True)
     args = ap.parse_args()
     text, world = run_sim(args.script, yon=args.yon, bas_mm=args.bas_mm,
                           pil_mv=args.pil_mv, grip_omega=args.grip,
-                          sensor_ileri=args.ileri, max_sure_ms=args.sure, log_out=args.log)
+                          sensor_ileri=args.ileri, max_sure_ms=args.sure, log_out=args.log,
+                          iz_mm=args.iz, dis_one=args.dis_one, ic_y=args.ic_y,
+                          dis_y=args.dis_y, vmax_ref_deg=args.vmax_ref)
     print(f"Sim bitti: t={world.t_ms/1000:.2f}s, yol={world.total_yol:.0f}mm, bitis_aday={world.bitis_t/1000 if world.bitis_t else None}")
 
 

@@ -68,11 +68,14 @@ TCS_MIN_ENC_OM = 240.0    # deg/s
 
 # Pontryagin Pre-Flare: dis sensor yeni cizgiyi gorunce IKI TEKERE DE TAM GAZ (%100/%100)
 # Motor gecikmesi son 18-20 deg donusu kendiliginden tamamlar ve 600+ mm/s ile cikar!
-PREFLARE_MIN_ACI = 50.0   # Toplam kose acisi (dis ilk gordugunden itibaren)
-PREFLARE_DIS_ESIK = 58
+# Gercek pist (pb-v3-kosu1) kalibrasyonu: 50 deg/+100% yuvarlak 90C'de erken kilitlenip
+# 95 ms duz giderek 6 GAP bosluguna tasiyordu; 64 deg / +40% yumusak ileri yayla
+# hem cizgiyi kacirmaz hem de ic tekeri geri dondurmeden akici cikar.
+PREFLARE_MIN_ACI = 64.0   # Toplam kose acisi (dis ilk gordugunden itibaren)
+PREFLARE_DIS_ESIK = 40
 PREFLARE_DIS_DC = 100.0
-PREFLARE_IC_DC = 100.0
-PREFLARE_MAX_MS = 95
+PREFLARE_IC_DC = 40.0
+PREFLARE_MAX_MS = 65
 
 # Yedek cikis esitleme (sadece pre-flare tetiklenmeyen nadir donusler icin)
 CIKIS_MAX_MS = 16
@@ -533,7 +536,7 @@ def main():
                         v_d = dis_m.speed()
                         om_enc = abs(v_d - v_i) * ENC_TO_OM
                         if not fren_bitti:
-                            if v_i <= (V_IC_MIN_DEG + 260.0) or dt_y >= 65 or (om_enc >= TCS_MIN_ENC_OM and om_imu < TCS_ALT_ORAN * om_enc):
+                            if v_i <= (V_IC_MIN_DEG + 260.0) or dt_y >= 45 or (om_enc >= TCS_MIN_ENC_OM and om_imu < TCS_ALT_ORAN * om_enc):
                                 fren_bitti = True
                                 ic_dc = YAY_KES_IC_MIN if (om_enc < TCS_MIN_ENC_OM or om_imu >= TCS_ALT_ORAN * om_enc) else 0.0
                         if fren_bitti:
