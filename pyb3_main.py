@@ -1,6 +1,5 @@
-# Fast LEGO Follower - Pybricks v4.1.3 (PYB-3 / Bogazici 4 - v4.0 Akici 4-Sensor Surekli Kontrol)
-# Dip-dibe 4 sensor (+-12 / +-36 mm) icin sifir-sarsintili surekli 4-sensor PD + tek hamle keskin 90S donusu!
-# -100% ani fren ve -70% cikis ters darbesi TAMAMEN KALDIRILDI; SLEW yumusatici ile sifir titreme/epilepsi!
+# Fast LEGO Follower - Pybricks v4.1.3 (PYB-3 / Bogazici 4 - v4.4 Sifir-Ters-Darbe Akici 4-Sensor Kontrol)
+# Dip-dibe 4 sensor (+-12 / +-36 mm) icin sifir negatif PWM, sifir cikis balyozu, kademeli 4-sensor PD!
 # pyb-3 donanimi (dogrulanmis):
 #   Sol motor Port F (CLOCKWISE), Sag motor Port E (COUNTERCLOCKWISE), 1.40x (28T->20T), 88 mm teker
 #   Sensorler soldan saga: D (L2), A (L1), B (R1), C (R2), tek hizada
@@ -28,32 +27,30 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- AKICI 4-SENSOR HIZ VE KONTROL AYARLARI [pyb3 v4.3: erken ic kilit + net cikis freni] ---
-TEMEL_DC = 62.0          # Duzluk hedef PWM (v4.2'de 833 mm boyunca yaw=0.0 deg lazer!)
-VIRAJ_DC = 46.0          # Viraj ici yumusak hedef PWM
-KAVSAK_DC = 62.0         # Kavsak (+) gecis PWM
-KOSE_DIS_DC = 58.0       # Keskin 90S dis teker PWM
-KOSE_IC_DC = 0.0         # Keskin 90S ic teker (brake, sifir patinaj)
-KOSE_FREN_DC = -65.0     # Keskin 90S girisinde sadece 30 ms yumusak fren
-KOSE_FREN_MS = 30
-CIKIS_MAX_MS = 60        # Keskin 90S cikisinda +20 deg tasmayi kesen net esitleme (omega<75 olunca biter!)
-CIKIS_IC_DC = 95.0
-CIKIS_DIS_DC = -65.0
-CIKIS_OMEGA_DUR = 75.0
+# --- AKICI 4-SENSOR HIZ VE KONTROL AYARLARI [pyb3 v4.4: sifir negatif PWM + voltaj dengeli sakin PD] ---
+REF_PIL_MV = 7250.0      # Referans pil gerilimi (7200..8400 mV arasi ayni fiziksel hiz)
+TEMEL_DC = 58.0          # Duzluk hedef PWM (7250 mV referansinda)
+VIRAJ_DC = 44.0          # Viraj ici yumusak hedef PWM
+KAVSAK_DC = 56.0         # Kavsak (+) gecis PWM
+KOSE_DIS_DC = 50.0       # Keskin 90S dis teker PWM (tasma yapmayan sakin hiz)
+KOSE_IC_DC = 0.0         # Keskin 90S ic teker (brake, sifir patinaj, sifir ters darbe)
 
-KP = 24.0                # 4-sensor surekli konum kazanci
-KD = 10.0                # 10 ms pencereli yumusak turev
-K_GYRO = 0.22            # Jiroskop sonumleme
-SLEW = 16.0              # Duzluk/virajda SLEW yumusatici -> sifir epilepsi!
+KP_LIN = 7.5             # Ic sensor (|pos|~1) yumusak duzluk kazanci (tirtil zikzak YOK!)
+KP_QUAD = 4.2            # Dis sensor (|pos|~2..3) kademeli viraj kazanci (yuvarlak virajda akici yay)
+KD = 4.0                 # 10 ms pencereli yumusak turev
+K_GYRO = 0.10            # Cizgi uzerinde sakin jiroskop sonumleme
+K_GYRO_BOS = 0.08        # 4 sensor beyazken (olu bolge / GAP) sakin dogrultma
+GYRO_CAP_BOS = 10.0      # 4 sensor beyazken tavan (kendi kendine salinim YOK!)
+SLEW = 8.0               # Her adimda yumusak degisim -> sifir ani sicrama / sifir epilepsi!
 
 # --- SENSOR VE KOSE ESIKLERI ---
-SIYAH_BEYAZ_SINIR = 82   # 88 -> 82 (beyaz zemin 85-99 gurultusu tamamen 0 olur!)
-KAVSAK_KOR_MM = 55       # Kavsak sonrasi koruma mesafesi (mm)
-KOSE_HAFIZA_MM = 65      # Dis sensor gorup cizgi kaybolursa keskin 90S arama mesafesi
-KOSE_IPTAL_MS = 35       # Ilk 35 ms karsi dis siyahsa kavsak iptali
+SIYAH_BEYAZ_SINIR = 82   # Beyaz zemin 85-99 gurultusu tamamen 0 olur
+KAVSAK_KOR_MM = 50       # Kavsak sonrasi koruma mesafesi (mm)
+KOSE_HAFIZA_MM = 55      # Dis sensor gorup cizgi kaybolursa keskin 90S arama mesafesi
+KOSE_IPTAL_MS = 35       # Ilk 35 ms karsi dis + iki ic siyahsa kavsak iptali
 KOSE_MIN_MS = 45
 KOSE_MIN_ACI = 18.0
-KOSE_KARSI_IC_ACI = 40.0
+KOSE_KARSI_IC_ACI = 38.0
 KOSE_MAX_ACI = 125.0
 KOSE_MAX_MS = 1200
 
@@ -151,20 +148,23 @@ def main():
     sp_f = 0.0
     gp_f = 0.0
 
-    def sur_yumusak(sp, gp, aninda=False):
+    def sur_yumusak(sp, gp):
         nonlocal sp_f, gp_f
-        sp = kirp(sp)
-        gp = kirp(gp)
-        if aninda:
-            sp_f, gp_f = sp, gp
-        else:
-            sp_f += kirp(sp - sp_f, SLEW)
-            gp_f += kirp(gp - gp_f, SLEW)
-        if abs(sp_f) < 3.0 and sp == 0.0:
+        if sp < 0.0:
+            sp = 0.0
+        elif sp > 100.0:
+            sp = 100.0
+        if gp < 0.0:
+            gp = 0.0
+        elif gp > 100.0:
+            gp = 100.0
+        sp_f += kirp(sp - sp_f, SLEW)
+        gp_f += kirp(gp - gp_f, SLEW)
+        if sp_f < 3.0 and sp == 0.0:
             sol_m.brake()
         else:
             sol_m.dc(sp_f)
-        if abs(gp_f) < 3.0 and gp == 0.0:
+        if gp_f < 3.0 and gp == 0.0:
             sag_m.brake()
         else:
             sag_m.dc(gp_f)
@@ -195,7 +195,13 @@ def main():
             bos = gc.mem_free()
     kayit_max = max(0, min(KAYIT_MAX, (bos - BELLEK_PAY) // KAYIT_BOY))
     tampon = bytearray(kayit_max * KAYIT_BOY)
-    print("KZD BELLEK", bos, kayit_max, "PIL_MV", hub.battery.voltage())
+    pil_mv = hub.battery.voltage()
+    volt_k = REF_PIL_MV / max(6800.0, min(8600.0, float(pil_mv)))
+    temel_dc = TEMEL_DC * volt_k
+    viraj_dc = VIRAJ_DC * volt_k
+    kavsak_dc = KAVSAK_DC * volt_k
+    kose_dis_dc = KOSE_DIS_DC * volt_k
+    print("KZD BELLEK", bos, kayit_max, "PIL_MV", pil_mv)
     n_kayit = 0
 
     sw = StopWatch()
@@ -218,15 +224,14 @@ def main():
     pos_onceki = 0.0
     dpos = 0.0
     kavsak_yol = -100000
+    kav_son_yon = 0
     kose_yon = 0        # -1 = SOL, +1 = SAG, 0 = yok
     kose_yol = -100000
     kose_mod = 0        # 0 = akici 4-sensor PD, -1 = SOL 90S, +1 = SAG 90S
     kose_yaw0 = 0.0
     kose_t0 = 0
-    cikis_mod = 0       # 0 = kapali, -1 = SOL cikis esitleme, +1 = SAG cikis esitleme
-    cikis_t0 = 0
     ayni_ic_gordu = False
-    dc_hiz = TEMEL_DC
+    dc_hiz = temel_dc
 
     def guncelle():
         nonlocal onceki_s, onceki_g, px, py, bitis_yazildi, yaw_top, yol_son
@@ -349,14 +354,14 @@ def main():
             bsum = b0 + b1 + b2 + b3
             omega = hub.imu.angular_velocity(Axis.Z)
 
-            # 1. KAVSAK (+): iki dis siyah veya 3+ sensor siyah -> duz gec
-            siyah_say = (1 if l2 < 48 else 0) + (1 if l1 < 48 else 0) + (1 if r1 < 48 else 0) + (1 if r2 < 48 else 0)
-            if (l2 < 45 and r2 < 45) or (siyah_say >= 3 and l2 < 65 and r2 < 65):
-                kose_mod = 0
+            # 1. KAVSAK (+): yalniz kose donusu disindayken iki dis + iki ic siyahsa duz gec
+            if kose_mod == 0 and l2 < 42 and r2 < 42 and l1 < 60 and r1 < 60:
+                if yol - kavsak_yol >= 35:
+                    kav_son_yon = kose_yon
                 kose_yon = 0
                 yeni_kav = (yol - kavsak_yol >= 35)
                 kavsak_yol = yol
-                sur_yumusak(KAVSAK_DC, KAVSAK_DC)
+                sur_yumusak(kavsak_dc, kavsak_dc)
                 logla("K", l2, l1, r1, r2, sp_f, gp_f, yol, zorla=yeni_kav)
                 kaydet(MOD_K, l2, l1, r1, r2, sp_f, gp_f, zorla=yeni_kav)
                 wait(LOOP_MS)
@@ -364,16 +369,17 @@ def main():
 
             kavsak_kor = (yol - kavsak_yol < KAVSAK_KOR_MM)
 
-            # 2. KESKIN KOSE DONUSU (tek akici donus, sert fren ve sekme YOK!)
+            # 2. KESKIN KOSE DONUSU (tek akici donus, sifir ters darbe!)
             if kose_mod != 0:
                 dyaw = abs(yaw_top - kose_yaw0)
                 dt_k = t - kose_t0
                 karsi_dis = r2 if kose_mod < 0 else l2
-                if dt_k <= KOSE_IPTAL_MS and karsi_dis < 50 and (l1 < 70 or r1 < 70):
+                if dt_k <= KOSE_IPTAL_MS and karsi_dis < 42 and l1 < 55 and r1 < 55:
+                    kav_son_yon = kose_mod
                     kose_mod = 0
                     kose_yon = 0
                     kavsak_yol = yol
-                    sur_yumusak(KAVSAK_DC, KAVSAK_DC)
+                    sur_yumusak(kavsak_dc, kavsak_dc)
                     logla("K_IPTAL", l2, l1, r1, r2, sp_f, gp_f, yol, zorla=True)
                     kaydet(MOD_K, l2, l1, r1, r2, sp_f, gp_f, zorla=True)
                     wait(LOOP_MS)
@@ -387,65 +393,46 @@ def main():
 
                 bitti = False
                 # Ayni taraf dis temizse (cizgi disa degil ice geliyor), ayni ic sensor 8 deg'de bile temiz cikis verir!
-                if dt_k >= 35 and dyaw >= 8.0 and ayni_dis >= 65 and ayni_ic < 35:
+                if dt_k >= 35 and dyaw >= 8.0 and ayni_dis >= 65 and ayni_ic < 42:
                     bitti = True
                 elif dt_k >= KOSE_MIN_MS and dyaw >= KOSE_MIN_ACI and (ayni_dis >= 45 or dyaw >= 55.0):
-                    if ayni_ic < 40 or ((ayni_ic_gordu or dyaw >= KOSE_KARSI_IC_ACI) and karsi_ic < 40):
+                    if ayni_ic < 42 or ((ayni_ic_gordu or dyaw >= KOSE_KARSI_IC_ACI) and karsi_ic < 42):
                         bitti = True
                 if bitti or dyaw >= KOSE_MAX_ACI or dt_k >= KOSE_MAX_MS:
                     ad = "SOL_BIT" if kose_mod < 0 else "SAG_BIT"
                     kod = MOD_SOL if kose_mod < 0 else MOD_SAG
                     logla(ad, l2, l1, r1, r2, sp_f, gp_f, yol, zorla=True)
                     kaydet(kod, l2, l1, r1, r2, sp_f, gp_f, zorla=True)
-                    if bitti:
-                        cikis_mod = kose_mod
-                        cikis_t0 = t
                     kose_mod = 0
                     kose_yon = 0
                     pos_onceki = -1.0 if l1 < r1 else 1.0
                     dpos = 0.0
-                    dc_hiz = VIRAJ_DC
+                    dc_hiz = viraj_dc
                     continue
 
-                ic_cmd = KOSE_IC_DC if dt_k >= KOSE_FREN_MS else KOSE_FREN_DC
                 if kose_mod < 0:
-                    sur_yumusak(ic_cmd, KOSE_DIS_DC)
+                    sur_yumusak(KOSE_IC_DC, kose_dis_dc)
                     kaydet(MOD_SOL, l2, l1, r1, r2, sp_f, gp_f)
                 else:
-                    sur_yumusak(KOSE_DIS_DC, ic_cmd)
+                    sur_yumusak(kose_dis_dc, KOSE_IC_DC)
                     kaydet(MOD_SAG, l2, l1, r1, r2, sp_f, gp_f)
                 wait(LOOP_MS)
                 continue
 
-            # 2b. NET CIKIS ESITLEME (SLEW gecikmesi olmadan donus ataletini aninda keser -> +20 deg tasma YOK!)
-            if cikis_mod != 0:
-                om_yon = omega if cikis_mod < 0 else -omega
-                v_ic = sol_m.speed() if cikis_mod < 0 else sag_m.speed()
-                v_dis = sag_m.speed() if cikis_mod < 0 else sol_m.speed()
-                if (t - cikis_t0 >= CIKIS_MAX_MS) or (om_yon <= CIKIS_OMEGA_DUR) or (v_ic >= v_dis * 0.60) or (l2 < 38) or (r2 < 38):
-                    cikis_mod = 0
-                else:
-                    if cikis_mod < 0:
-                        sur_yumusak(CIKIS_IC_DC, CIKIS_DIS_DC, aninda=True)
-                    else:
-                        sur_yumusak(CIKIS_DIS_DC, CIKIS_IC_DC, aninda=True)
-                    kaydet(MOD_T, l2, l1, r1, r2, sp_f, gp_f)
-                    wait(LOOP_MS)
-                    continue
-
             # 3. Dis sensor hafizasi (sadece keskin 90S cizgi kaybinda devreye girer)
+            # Ic sensor cizgiyi gordugu an eski dis sensor hafizasi ANINDA silinir!
             if not kavsak_kor:
-                if l2 < 42 and r2 > 70:
+                if l2 < 42 and r2 > 72:
                     kose_yon = -1
                     kose_yol = yol
-                elif r2 < 42 and l2 > 70:
+                elif r2 < 42 and l2 > 72:
                     kose_yon = 1
                     kose_yol = yol
-                elif (l1 < 42 or r1 < 42) and l2 > 78 and r2 > 78:
-                    if yol - kose_yol > 30:
-                        kose_yon = 0
+                elif (l1 < 55 or r1 < 55) and l2 > 70 and r2 > 70:
+                    kose_yon = 0
+                    kav_son_yon = 0
 
-            # 4. Tum sensorler beyaz: son 65 mm'de dis sensor gorduyse keskin koseye gir; degilse duz/GAP ak!
+            # 4. Tum sensorler beyaz: son 55 mm'de dis sensor gorduyse keskin koseye gir; degilse duz/GAP ak!
             if bsum == 0:
                 if kose_yon != 0 and (yol - kose_yol <= KOSE_HAFIZA_MM):
                     kose_mod = kose_yon
@@ -454,17 +441,33 @@ def main():
                     ayni_ic_gordu = False
                     ad = "SOL_BAS" if kose_mod < 0 else "SAG_BAS"
                     kod = MOD_SOL if kose_mod < 0 else MOD_SAG
-                    ic_cmd = KOSE_FREN_DC
                     if kose_mod < 0:
-                        sur_yumusak(ic_cmd, KOSE_DIS_DC)
+                        sur_yumusak(KOSE_IC_DC, kose_dis_dc)
                     else:
-                        sur_yumusak(KOSE_DIS_DC, ic_cmd)
+                        sur_yumusak(kose_dis_dc, KOSE_IC_DC)
                     logla(ad, l2, l1, r1, r2, sp_f, gp_f, yol, zorla=True)
                     kaydet(kod, l2, l1, r1, r2, sp_f, gp_f, zorla=True)
                     wait(LOOP_MS)
                     continue
-                duz = kirp(K_GYRO * omega, 35.0)
-                dc_hiz = min(TEMEL_DC, dc_hiz + 1.0)
+                if kav_son_yon != 0 and 30 <= (yol - kavsak_yol) <= 65:
+                    kose_mod = kav_son_yon
+                    kav_son_yon = 0
+                    kose_yaw0 = yaw_top
+                    kose_t0 = t
+                    ayni_ic_gordu = False
+                    ad = "SOL_BAS" if kose_mod < 0 else "SAG_BAS"
+                    kod = MOD_SOL if kose_mod < 0 else MOD_SAG
+                    if kose_mod < 0:
+                        sur_yumusak(KOSE_IC_DC, kose_dis_dc)
+                    else:
+                        sur_yumusak(kose_dis_dc, KOSE_IC_DC)
+                    logla(ad, l2, l1, r1, r2, sp_f, gp_f, yol, zorla=True)
+                    kaydet(kod, l2, l1, r1, r2, sp_f, gp_f, zorla=True)
+                    wait(LOOP_MS)
+                    continue
+                dpos = 0.0
+                duz = kirp(K_GYRO_BOS * omega, GYRO_CAP_BOS)
+                dc_hiz = min(temel_dc, dc_hiz + 1.0)
                 sur_yumusak(dc_hiz + duz, dc_hiz - duz)
                 logla("T", l2, l1, r1, r2, sp_f, gp_f, yol)
                 kaydet(MOD_T, l2, l1, r1, r2, sp_f, gp_f)
@@ -479,18 +482,16 @@ def main():
                 ayni_ic_gordu = False
                 ad = "SOL_BAS" if kose_mod < 0 else "SAG_BAS"
                 kod = MOD_SOL if kose_mod < 0 else MOD_SAG
-                ic_cmd = KOSE_FREN_DC
                 if kose_mod < 0:
-                    sur_yumusak(ic_cmd, KOSE_DIS_DC)
+                    sur_yumusak(KOSE_IC_DC, kose_dis_dc)
                 else:
-                    sur_yumusak(KOSE_DIS_DC, ic_cmd)
+                    sur_yumusak(kose_dis_dc, KOSE_IC_DC)
                 logla(ad, l2, l1, r1, r2, sp_f, gp_f, yol, zorla=True)
                 kaydet(kod, l2, l1, r1, r2, sp_f, gp_f, zorla=True)
                 wait(LOOP_MS)
                 continue
 
             # 6. AKICI 4-SENSOR SUREKLI TAKIP (DUZLUK + TUM YUVARLAK VIRAJLAR TEK AKISTA!)
-            # max(bsum, 55) -> hafif gri golgede yumusak, tam siyahta tam orantili kontrol!
             denom = bsum if bsum >= 55 else 55
             pos = (-3.0 * b0 - 1.0 * b1 + 1.0 * b2 + 3.0 * b3) / denom
             if t - son_dt >= DERIV_DT_MS:
@@ -499,19 +500,15 @@ def main():
                 son_dt = t
 
             ap = abs(pos)
-            hedef_hiz = TEMEL_DC - (TEMEL_DC - VIRAJ_DC) * min(1.0, ap / 2.4)
-            dc_hiz += kirp(hedef_hiz - dc_hiz, 3.0)
+            hedef_hiz = temel_dc - (temel_dc - viraj_dc) * min(1.0, ap / 2.4)
+            dc_hiz += kirp(hedef_hiz - dc_hiz, 2.0)
 
-            p_terim = KP * pos + KD * dpos
-            g_cap = 35.0 if ap < 0.6 else max(14.0, 0.50 * abs(p_terim))
+            p_terim = KP_LIN * pos + KP_QUAD * pos * ap + KD * dpos
+            g_cap = 10.0 if ap < 0.8 else 14.0
             duzeltme = p_terim + kirp(K_GYRO * omega, g_cap)
 
-            sp = kirp(dc_hiz + duzeltme, 100.0)
-            gp = kirp(dc_hiz - duzeltme, 100.0)
-            if sp < 0.0:
-                sp = 0.0
-            if gp < 0.0:
-                gp = 0.0
+            sp = dc_hiz + duzeltme
+            gp = dc_hiz - duzeltme
             sur_yumusak(sp, gp)
             logla("T", l2, l1, r1, r2, sp_f, gp_f, yol)
             kaydet(MOD_T, l2, l1, r1, r2, sp_f, gp_f)
