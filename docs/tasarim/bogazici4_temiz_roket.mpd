@@ -1,0 +1,174 @@
+0 FILE bogazici4_temiz_roket.mpd
+0 Name: bogazici4_temiz_roket.mpd
+0 Author: Antigravity CAD
+0 !LDRAW_ORG Unofficial_Model
+0 // Bogazici 4 Temiz Roket: Minimalist 1.40x (28T -> 20T) Sampiyonluk Robotu
+0 // Koordinatlar: +X Sag, +Y Asagi (Zemin Y=+109.76 LDU), +Z Ileri (Sensorler)
+0 // Tum parcalar %100 orijinal SPIKE Prime (45678 + 45680). Sifir gereksiz pin, sifir carpisma.
+0 // === ADIM 1: Merkezi Motor Cekirdegi (7 parca) ===
+0 // Merkezi 5x7 omurga cercevesi (X=0, Z=-190..-50)
+1 72 0 0 -120 0 -1 0 1 0 0 0 0 1 64179.dat
+0 // Sol Buyuk SPIKE Motoru (Port E, X=-40, Z=-60)
+1 15 -40 0 -60 0 1 0 1 0 0 0 0 -1 54675.dat
+0 // Sag Buyuk SPIKE Motoru (Port F, X=+40, Z=-60)
+1 15 40 0 -60 0 -1 0 -1 0 0 0 0 -1 54675.dat
+1 1 0 -40 -60 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 0 -40 -180 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 0 40 -60 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 0 40 -180 1 0 0 0 1 0 0 0 1 6558.dat
+0 STEP
+0 // === ADIM 2: Ic Sasi Raylari ve Arka Disli Kopruleri (16 parca) ===
+0 // Sol ust motor rayi 7L
+1 72 -80 -40 -120 0 -1 0 1 0 0 0 0 1 32524.dat
+0 // Sol alt motor rayi 7L
+1 72 -80 40 -120 0 -1 0 1 0 0 0 0 1 32524.dat
+1 0 -70 -40 -180 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -70 -40 -60 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -70 40 -180 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -70 40 -60 1 0 0 0 1 0 0 0 1 2780.dat
+0 // Sol arka disli koprusu 5L (Z=-120)
+1 71 -100 0 -120 0 1 0 0 0 1 1 0 0 32316.dat
+1 0 -90 -40 -120 1 0 0 0 1 0 0 0 1 2780.dat
+0 // Sag ust motor rayi 7L
+1 72 80 -40 -120 0 -1 0 1 0 0 0 0 1 32524.dat
+0 // Sag alt motor rayi 7L
+1 72 80 40 -120 0 -1 0 1 0 0 0 0 1 32524.dat
+1 0 70 -40 -180 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 70 -40 -60 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 70 40 -180 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 70 40 -60 1 0 0 0 1 0 0 0 1 2780.dat
+0 // Sag arka disli koprusu 5L (Z=-120)
+1 71 100 0 -120 0 1 0 0 0 1 1 0 0 32316.dat
+1 0 90 -40 -120 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // === ADIM 3: Yatay 1.40x Disli Kutusu ve Alt Ana Bomlar (22 parca) ===
+0 // Sol ic teker yatagi 3x5 L-kiris (Z=0..+80)
+1 71 -80 40 80 0 -1 0 -1 0 0 0 0 -1 32526.dat
+0 // Sol on disli koprusu 3x5 L-kiris (Z=+40..+120)
+1 71 -100 40 120 0 -1 0 -1 0 0 0 0 -1 32526.dat
+0 // Sol alt ana bom 15L (Z=-120..+160)
+1 322 -120 40 20 0 -1 0 1 0 0 0 0 1 32278.dat
+1 1 -100 40 -120 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 -100 40 40 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 -100 40 80 1 0 0 0 1 0 0 0 1 6558.dat
+0 // Sol motor 4L aksi (Z=-60)
+1 0 -90 0 -60 1 0 0 0 1 0 0 0 1 3705.dat
+0 // Sol 28T tahrik dislisi
+1 322 -100 0 -60 0 0 1 0 1 0 -1 0 0 46372.dat
+0 // Sol 20T teker dislisi
+1 0 -100 0 0 0 0 1 0.15643 0.98769 0 -0.98769 0.15643 0 32269.dat
+0 // Sol dis disli yataklama kirisi 9L (Z=-120..+40)
+1 72 -120 0 -40 0 -1 0 1 0 0 0 0 1 40490.dat
+1 0 -110 0 -120 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -110 0 40 1 0 0 0 1 0 0 0 1 2780.dat
+0 // Sag ic teker yatagi 3x5 L-kiris (Z=0..+80)
+1 71 80 40 80 0 -1 0 -1 0 0 0 0 -1 32526.dat
+0 // Sag on disli koprusu 3x5 L-kiris (Z=+40..+120)
+1 71 100 40 120 0 -1 0 -1 0 0 0 0 -1 32526.dat
+0 // Sag alt ana bom 15L (Z=-120..+160)
+1 322 120 40 20 0 -1 0 1 0 0 0 0 1 32278.dat
+1 1 100 40 -120 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 100 40 40 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 100 40 80 1 0 0 0 1 0 0 0 1 6558.dat
+0 // Sag motor 4L aksi (Z=-60)
+1 0 90 0 -60 1 0 0 0 1 0 0 0 1 3705.dat
+0 // Sag 28T tahrik dislisi
+1 322 100 0 -60 0 0 1 0 1 0 -1 0 0 46372.dat
+0 // Sag 20T teker dislisi
+1 0 100 0 0 0 0 1 0.15643 0.98769 0 -0.98769 0.15643 0 32269.dat
+0 // Sag dis disli yataklama kirisi 9L (Z=-120..+40)
+1 72 120 0 -40 0 -1 0 1 0 0 0 0 1 40490.dat
+1 0 110 0 -120 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 110 0 40 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // === ADIM 4: 88 mm Tekerler, On Sensor Kollari ve On Gergi (23 parca) ===
+0 // Sol teker 6L aksi (cift yatakli)
+1 0 -130 0 0 1 0 0 0 1 0 0 0 1 3706.dat
+0 // Sol ic burc (5 mm lastik boslugu)
+1 71 -140 0 0 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // Sol 88 mm SPIKE tekerlek (iz=128 mm)
+1 0 -160 0 0 0 0 1 0 1 0 -1 0 0 49295.dat
+0 // Sol dis kilit burcu (aks ucu sifir)
+1 71 -180 0 0 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // Sol on sensor kolu 9L (Z=+120..+280)
+1 71 -140 40 200 0 -1 0 1 0 0 0 0 1 40490.dat
+1 1 -120 40 120 1 0 0 0 1 0 0 0 1 6558.dat
+0 // Sol 3x3 on gergi biskuviti (X=+-80, Z=+180)
+1 322 -80 40 180 1 0 0 0 1 0 0 0 1 39793.dat
+1 1 -120 40 160 1 0 0 0 1 0 0 0 1 6558.dat
+0 // Sag teker 6L aksi (cift yatakli)
+1 0 130 0 0 1 0 0 0 1 0 0 0 1 3706.dat
+0 // Sag ic burc (5 mm lastik boslugu)
+1 71 140 0 0 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // Sag 88 mm SPIKE tekerlek (iz=128 mm)
+1 0 160 0 0 0 0 1 0 1 0 -1 0 0 49295.dat
+0 // Sag dis kilit burcu (aks ucu sifir)
+1 71 180 0 0 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // Sag on sensor kolu 9L (Z=+120..+280)
+1 71 140 40 200 0 -1 0 1 0 0 0 0 1 40490.dat
+1 1 120 40 120 1 0 0 0 1 0 0 0 1 6558.dat
+0 // Sag 3x3 on gergi biskuviti (X=+-80, Z=+180)
+1 322 80 40 180 1 0 0 0 1 0 0 0 1 39793.dat
+1 1 120 40 160 1 0 0 0 1 0 0 0 1 6558.dat
+0 // On yatay gergi kirisi 11L (X=-100..+100, Y=+20, Z=+180)
+1 72 0 20 180 0 0 1 0 1 0 -1 0 0 32525.dat
+1 0 -100 30 180 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 -60 30 180 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 60 30 180 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 100 30 180 0 -1 0 1 0 0 0 0 1 2780.dat
+0 STEP
+0 // === ADIM 5: SPIKE Prime Hub Dogrudan Montaj (5 parca) ===
+0 // SPIKE Prime 6-Port Hub (tum 6 port, USB-C ve ekran %100 acik)
+1 15 0 -50 -140 1 0 0 0 1 0 0 0 1 45601c01.dat
+1 0 -60 -50 -40 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 -60 -50 -200 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 60 -50 -40 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 60 -50 -200 0 -1 0 1 0 0 0 0 1 2780.dat
+0 STEP
+0 // === ADIM 6: Ortada Tek Arka Celik Bilye (12 parca) ===
+0 // Merkezi 5x3 bilye yuvasi (X=0, Z=-240)
+1 71 0 40 -240 0 0 1 0 1 0 -1 0 0 39370.dat
+0 // 18 mm celik bilye (Y_alt=+108.5 LDU, 0.5 mm tekerle ayni duzey)
+1 71 0 86 -240 1 0 0 0 1 0 0 0 1 99948.dat
+0 // Sol arka bilye dikmesi 9L (Y=-100..+60)
+1 72 -40 -20 -260 1 0 0 0 0 1 0 -1 0 40490.dat
+1 0 -40 -100 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 -40 -60 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 -40 20 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 -40 60 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+0 // Sag arka bilye dikmesi 9L (Y=-100..+60)
+1 72 40 -20 -260 1 0 0 0 0 1 0 -1 0 40490.dat
+1 0 40 -100 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 40 -60 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 40 20 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+1 0 40 60 -250 0 0 1 0 1 0 -1 0 0 2780.dat
+0 STEP
+0 // === ADIM 7: 4x Renk Sensoru Tek Duz Hizada (22 parca) ===
+0 // L2 Sol Dis Sensor (Port C, -36 mm, +104 mm)
+1 15 -90 40 260 1 0 0 0 0 -1 0 1 0 37308.dat
+0 // L1 Sol Ic Sensor (Port A, -12 mm, +104 mm)
+1 15 -30 40 260 1 0 0 0 0 -1 0 1 0 37308.dat
+0 // R1 Sag Ic Sensor (Port B, +12 mm, +104 mm)
+1 15 30 40 260 1 0 0 0 0 -1 0 1 0 37308.dat
+0 // R2 Sag Dis Sensor (Port D, +36 mm, +104 mm)
+1 15 90 40 260 1 0 0 0 0 -1 0 1 0 37308.dat
+1 0 -60 40 240 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -60 40 280 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 0 40 240 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 0 40 280 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 60 40 240 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 60 40 280 1 0 0 0 1 0 0 0 1 2780.dat
+1 14 -130 40 240 1 0 0 0 1 0 0 0 1 4519.dat
+1 14 -125 40 240 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 -155 40 240 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 -130 40 280 1 0 0 0 1 0 0 0 1 4519.dat
+1 14 -125 40 280 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 -155 40 280 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 130 40 240 1 0 0 0 1 0 0 0 1 4519.dat
+1 14 125 40 240 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 155 40 240 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 130 40 280 1 0 0 0 1 0 0 0 1 4519.dat
+1 14 125 40 280 0 0 1 0 1 0 -1 0 0 4265c.dat
+1 14 155 40 280 0 0 1 0 1 0 -1 0 0 4265c.dat
+0 STEP
+0 NOFILE
