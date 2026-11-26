@@ -1,8 +1,9 @@
-# Fast LEGO Follower - Pybricks v4.1.3 (kuzeyking / Bogazici 2 sasisi)
+# Fast LEGO Follower - Pybricks v4.1.3 (kuzeyking / Bogazici 2 sasisi - v2.5 Aday)
+# Taban: surum/v22_temiz_27sn.py (sifir patinaj, yumusak PD, temiz dis sensor tetikli mimari)
 # Sol motor: Port E (CCW), Sag motor: Port F (CW)
-# Renk sensorleri soldan saga: C (L2 dis, +1 stud), A (L1 ic), B (R1 ic), D (R2 dis, +1 stud)
-# Durdurma: Sol veya Sag ok tusu (DUR_DUGME) ya da yerden kaldirma (DUR_HAVADA) -> tam KZD kayit dokumu
-# Acil durdurma: Orta tus (aninda keser)
+# Renk sensorleri soldan saga: C (L2 dis, +8 mm onde), A (L1 ic), B (R1 ic), D (R2 dis, +8 mm onde)
+# Gercek geometri: iz=143.0 mm, sensor_ileri=130.0 mm, dis_one=+8.0 mm, ic_y=+-16.0 mm, dis_y=+-56.0 mm
+# Rota hafizasi YOK: tum kurallar genel ve iki yonde (CCW / CW) tam simetriktir.
 
 from pybricks.hubs import PrimeHub
 from pybricks.parameters import Port, Direction, Axis, Button, Icon
@@ -26,74 +27,84 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.4: Tutunma Odakli Hizli Profil (Sifir Patinaj)] ---
-TEMEL_DC = 82.0          # Donus cikisi temel PWM
-DUZ_MAX_DC = 96.0        # Duzlukte yuksek hiz (%96 PWM, patinajsiz ~800 mm/s)
-DUZ_RAMPA_10MS = 3.0     # Her 10 ms'de PWM artisi (82 -> 96 ~47 ms)
-KAVSAK_DC = 80.0         # Kavsak gecis PWM
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.5] ---
+TEMEL_DC = 84.0          # Donus cikisi temel PWM
+DUZ_MAX_DC = 98.0        # Duzlukte rampa tavani
+DUZ_RAMPA_10MS = 5.0     # Her 10 ms'de PWM artisi (84 -> 98 ~28 ms)
+KAVSAK_DC = 96.0         # Kavsak gecis PWM
 
-# --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI ---
-KP_DC = 0.36             # Ic sensor farki (l1 - r1) oransal kazanci
-KD_DC = 0.18             # 10 ms pencereli turev kazanci
-DIS_GRI_KAZANC = 0.20    # Dis sensor gri bolgedeyken (35..82) erken yumusak duzeltme
-K_GYRO = 0.16            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (%/deg/s)
+# --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI (v2.2 yumusak mimari) ---
+KP_DC = 0.44             # Ic sensor farki (l1 - r1) oransal kazanci
+KD_DC = 0.20             # 10 ms pencereli turev kazanci
+DIS_GRI_KAZANC = 0.22    # Dis sensor gri bolgedeyken (<= 0.25) erken yumusak duzeltme
+K_GYRO = 0.15            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (<= 0.22)
 OLU_BANT = 5             # Gurultu olu bandi
-MAX_DUZ_DC = 58.0        # PD duzeltme ust siniri
+MAX_DUZ_DC = 60.0        # PD duzeltme ust siniri (T modunda asla ters darbe yok!)
 
 # --- NORMALIZE SENSOR ESIKLERI (0=siyah, 100=beyaz) ---
 SIYAH_ESIK = 45          # Ic sensor siyah esigi
-YAY_BIT_SIYAH = 56       # 25+ deg dondukten sonra ortadan yakalanan cizgide erken cikis esigi
+YAY_BIT_SIYAH = 58       # 25+ deg dondukten sonra ortadan yakalanan cizgide erken cikis esigi
 IC_BEYAZ_ESIK = 72       # Ic sensor beyaz esigi (eski cizgiyi birakti kontrolu)
-DIS_SIYAH_ESIK = 35      # Dis sensor kose/kavsak tetik esigi
-DIS_GRI_ESIK = 82        # Dis sensor erken gri destek siniri
-KAVSAK_IPTAL_ESIK = 54   # Donusun ilk 38 ms'sinde karsi dis bunun altina inerse kavsak iptali
+DIS_SIYAH_ESIK = 34      # Dis sensor kose/kavsak tetik esigi
+DIS_BEYAZ_ESIK = 70      # Dis sensor cizgiyi birakti esigi
+DIS_GRI_ESIK = 82        # Dis sensor erken gri destek siniri (gurultu tabani altinda)
+KAVSAK_DIS_ESIK = 35     # Iki dis sensor de siyaha yakin olmali
+KAVSAK_IPTAL_ESIK = 52   # Kavsak onay/iptal esigi
 
-# --- HAM (RAW) GUVENLIK ESIKLERI (siyah bant ~7.0-8.0, hava/masa disi < 3.5) ---
-HAVA_RAW_ESIK = 3.5      # 4 sensor birden bunun altindaysa havada
-SAHA_DISI_RAW_ESIK = 3.0 # Herhangi bir sensor bunun altindaysa saha/masa disi
-HAVA_MS = 30             # 3x daha hizli havada kesme
-SAHA_DISI_MS = 45        # 3x daha hizli masa kenari kesme
+# --- HAM (RAW) GUVENLIK ESIKLERI ---
+HAVA_RAW_ESIK = 3.5
+SAHA_DISI_RAW_ESIK = 3.0
+HAVA_MS = 30
+SAHA_DISI_MS = 45
 KAYIP_DUR_MS = 2500
 MAX_SURE_MS = 55000
 
-# --- PATINAJSIZ TUTUNMA ODAKLI DONUS + TEMIZ CIKIS [v2.4] ---
-YAY_DIS_DC = 84.0        # Dis teker statik tutunma sinirinda (%84 -> sifir patinaj, kisa donus!)
-YAY_FREN_DC = -50.0      # Yumusak fren (lastigi kilitleyip patinaja dusurmez)
-YAY_FREN_DUR_HIZ = 350   # deg/s: speed() gecikmesini telafi eden erken fren kesme
-YAY_FREN_MAX_MS = 40     # Fren sure siniri (ms)
-YAY_IC_NORMAL_DC = 0.0   # 2. asama normal kose: brake() (ters patinaj yok!)
-YAY_IC_KESKIN_DC = 0.0   # 2. asama keskin kose: brake() (ters patinaj yok!)
-CIKIS_MAX_MS = 50        # Donus bitisinde duran ic tekeri hiz esitleme azami suresi (ms)
-CIKIS_IC_DC = 85.0       # Cikis esitlemede patinajsiz hizli toplama (%85)
-CIKIS_DIS_DC = 0.0       # Cikis esitlemede dis tekere brake() -> cikis savrulmasini oldur
+# --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME [v2.5] ---
+YAY_DIS_DC = 100.0       # Dis teker tam gaz
+YAY_FREN_DC = -100.0     # Kisa kontrollu fren (42 ms / 480 deg/s'de kesilir -> geri kacma/patinaj yok)
+YAY_FREN_DUR_HIZ = 480   # deg/s (>= 450): speed() gecikmeli -> erken kesilince geri kacmaz
+YAY_FREN_MAX_MS = 42     # <= 45 ms fren sure siniri
+YAY_IC_NORMAL_DC = 0.0   # 2. asama yuvarlak/normal viraj: motor.brake() (sifir patinaj)
+YAY_IC_KESKIN_DC = 0.0   # 2. asama keskin kose: motor.brake() (sifir patinaj, V4 6/6)
+
+# Yay ici on-hizlanma (pre-flare): 0 = kapali
+YAY_PRE_MIN_ACI = 0.0
+YAY_PRE_DIS_ESIK = 44
+YAY_PRE_IC_DC = 40.0
+
+CIKIS_MAX_MS = 50        # Donus bitisinde ic tekeri hiz esitleme azami suresi (ms)
+CIKIS_IC_DC = 100.0      # Cikis esitlemede ic tekere tam gaz
+CIKIS_DIS_DC = 15.0      # Cikis savrulmasini oldurup dis tekeri hafif ileri tutar (V4)
 CIKIS_HIZ_ORAN = 0.50    # v_ic >= v_dis * 0.50 olunca normal PD'ye gec
-CIKIS_OMEGA_DUR = 55.0   # |omega| < 55 deg/s olunca normal PD'ye gec
-YAY_MIN_MS = 50          # 1 stud ondeki dis sensor tetiginden sonra 8 mm gerideki ic sensor ayni koseyi erken bitirmesin
+CIKIS_OMEGA_DUR = 90.0   # |omega| < 90 deg/s olunca normal PD'ye gec
+
+YAY_MIN_MS = 48          # 8 mm ondeki dis sensor tetiginden sonra ic sensor ayni koseyi erken bitirmesin
 YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme
 YAY_ZORLA_ACI = 22.0     # derece: ic sensor beyaz gormese bile bu acidan sonra yeni cizgi yakalanabilir
-YAY_DIS_CIKIS_ESIK = 45  # Donus tarafindaki dis sensor hala siyahsa (<45) erken cikma (en az 60 deg don)
-YAY_DIS_ZORLA_ACI = 60.0 # 60 deg dondukten sonra dis sensor siyah kalsa bile cikisa izin ver
+YAY_DIS_CIKIS_ESIK = 45  # Donus tarafindaki dis sensor hala siyahsa (<45) erken cikma
+YAY_DIS_ZORLA_ACI = 56.0 # Bu acidan sonra dis sensor siyah kalsa bile cikisa izin ver
 YAY_MAX_ACI = 98.0       # Normal kose/GAP aci siniri (derece)
 YAY_MAX_ACI_KESKIN = 138.0
-YAY_MAX_MS = 1500
+YAY_MAX_MS = 1400
 
-# --- KAVSAK VE ARDISIK KOSE KORUMALARI ---
-KAVSAK_IPTAL_MS = 38     # Ilk 38 ms karsi dis siyahsa kavsak -> aninda iptal
-KAVSAK_KOR_MM = 50       # Kavsak sonrasi tek dis yoksayma mesafesi
-YAY_SONRASI_KOR_MM = 45  # Donus sonrasi YALNIZ karsi dis sensoru korle (ayni taraf asla korlenmez!)
+# --- KAVSAK (+) VE ARDISIK KOSE KORUMALARI ---
+KAVSAK_BEKLE_MS = 0      # 0 = aninda kose tetigi (18 ms bekleme 5 L90C'yi kaciriyordu; KAVSAK_IPTAL_MS=38 kavsagi korur!)
+KAVSAK_IPTAL_MS = 38     # Donus basladiktan sonra da karsi dis siyahsa kavsak iptali
+KAVSAK_KOR_MM = 55       # Kavsak sonrasi tek dis yoksayma mesafesi
+YAY_SONRASI_KOR_MM = 45  # Donus sonrasi YALNIZ karsi dis sensoru korle
 
 # --- ACI SINIRI SONRASI TOPARLAMA ---
-GECIS_DC = 48.0
+GECIS_DC = 52.0
 GECIS_MAX_MM = 280
 GECIS_MAX_MS = 1200
 GERI_DON_ACI = 50.0
 GERI_DON_DC = 38.0
 
 # --- DONGU VE KAYIT ---
-LOOP_MS = 2              # ~2-3 ms kontrol dongusu (~350-450 Hz)
-DERIV_DT_MS = 10         # PD turev penceresi
-KAYIT_PERIYOT_MS = 10    # Yogun KZD kayit araligi (kazak_analiz.py uyumlu)
-LOG_PERIYOT_MS = 50      # Canli KZK satiri araligi
+LOOP_MS = 2
+DERIV_DT_MS = 10
+KAYIT_PERIYOT_MS = 10
+LOG_PERIYOT_MS = 50
 
 # --- BANTSIZ BITIS GOZLEMI ---
 BITIS_MIN_MM = 12000
@@ -109,8 +120,10 @@ BELLEK_PAY = 28000
 DOKUM_SATIR = 5
 DOKUM_ARA_MS = 35
 MOD_T, MOD_K, MOD_SOL, MOD_SAG, MOD_DUR = 0, 1, 2, 3, 4
+IZ_MM = 143.0
 MM_DERECE = 3.14159265 * 88.0 / 360.0
 RAD_DEG = 3.14159265 / 180.0
+ENC_TO_OM = (MM_DERECE / IZ_MM) * (180.0 / 3.14159265)
 
 
 def kirp(v, sinir=100.0):
@@ -198,7 +211,6 @@ def main():
     sag_m.reset_angle(0)
     wait(100)
 
-    # Yogun kayit tamponu
     bos = 100000
     if gc is not None:
         gc.collect()
@@ -225,7 +237,7 @@ def main():
     py = 0.0
     bitis_yazildi = False
     yol_son = 0
-    yaw_top = 0.0  # kazak_analiz isareti: sola (+), saga (-)
+    yaw_top = 0.0
 
     hava_t0 = -1
     saha_t0 = -1
@@ -233,10 +245,11 @@ def main():
     kavsak_yol = -1000000
     yay_bit_yol = -1000000
     yay_bit_sol = None
+    aday_sol = None
+    aday_t0 = -1
 
     def guncelle():
         nonlocal onceki_s, onceki_g, px, py, bitis_yazildi, yaw_top, yol_son
-        # Pybricks heading saga (+), sola (-); analiz isareti sola (+), saga (-)
         yaw_top = -hub.imu.heading()
         s = sol_m.angle()
         g = sag_m.angle()
@@ -314,7 +327,6 @@ def main():
             r1 = norm(rr1, 2)
             r2 = norm(rr2, 3)
 
-            # Guvenlik 1: Havada (4 ham sensor < 3.5)
             if rl2 < HAVA_RAW_ESIK and rl1 < HAVA_RAW_ESIK and rr1 < HAVA_RAW_ESIK and rr2 < HAVA_RAW_ESIK:
                 if hava_t0 < 0:
                     hava_t0 = t
@@ -326,7 +338,6 @@ def main():
             else:
                 hava_t0 = -1
 
-            # Guvenlik 2: Saha disi / masa kenari (herhangi bir ham sensor < 3.0)
             if min(rl2, rl1, rr1, rr2) < SAHA_DISI_RAW_ESIK:
                 if saha_t0 < 0:
                     saha_t0 = t
@@ -339,7 +350,6 @@ def main():
             else:
                 saha_t0 = -1
 
-            # Guvenlik 3: Uzun sure tum sensorler beyaz
             if l2 >= SIYAH_ESIK and l1 >= SIYAH_ESIK and r1 >= SIYAH_ESIK and r2 >= SIYAH_ESIK:
                 if kayip_t0 < 0:
                     kayip_t0 = t
@@ -355,8 +365,9 @@ def main():
             sol_dis_siyah = (rl2 >= SAHA_DISI_RAW_ESIK) and (l2 < DIS_SIYAH_ESIK)
             sag_dis_siyah = (rr2 >= SAHA_DISI_RAW_ESIK) and (r2 < DIS_SIYAH_ESIK)
 
-            # 1. KAVSAK (+): Iki dis sensor ayni anda siyah -> duz gec
+            # 1. KAVSAK (+): Iki dis sensor ayni anda (veya aday penceresinde) siyah -> duz gec
             if sol_dis_siyah and sag_dis_siyah:
+                aday_sol = None
                 yeni_kav = (yol - kavsak_yol >= 20)
                 kavsak_yol = yol
                 sur_dc(KAVSAK_DC, KAVSAK_DC)
@@ -369,15 +380,43 @@ def main():
 
             if KAVSAK_KOR_MM > 0 and yol - kavsak_yol < KAVSAK_KOR_MM:
                 sol_dis_siyah = sag_dis_siyah = False
+                aday_sol = None
             if YAY_SONRASI_KOR_MM > 0 and yay_bit_sol is not None and yol - yay_bit_yol < YAY_SONRASI_KOR_MM:
                 if yay_bit_sol:
                     sag_dis_siyah = False
                 else:
                     sol_dis_siyah = False
 
-            # 2. AKTIF FRENLI HIZLI KOSE DONUSU
-            if sol_dis_siyah or sag_dis_siyah:
-                sol_mu = sol_dis_siyah
+            # Tek dis siyahsa once kisa kavsak onay penceresinden gecir (egri + kavsakta sahte pivot olmasin)
+            donus_baslat = None
+            if aday_sol is not None:
+                karsi_n = r2 if aday_sol else l2
+                ayni_n = l2 if aday_sol else r2
+                ic_ortali = (l1 < 70 or r1 < 70)
+                if karsi_n < KAVSAK_IPTAL_ESIK and ic_ortali:
+                    aday_sol = None
+                    kavsak_yol = yol
+                    sur_dc(KAVSAK_DC, KAVSAK_DC)
+                    logla("K", l2, l1, r1, r2, KAVSAK_DC, KAVSAK_DC, yol, zorla=True)
+                    kaydet(MOD_K, l2, l1, r1, r2, KAVSAK_DC, KAVSAK_DC, zorla=True)
+                    hata_pencere = 0
+                    turev_son = 0
+                    wait(LOOP_MS)
+                    continue
+                if t - aday_t0 >= KAVSAK_BEKLE_MS:
+                    if ayni_n < DIS_SIYAH_ESIK + 15:
+                        donus_baslat = aday_sol
+                    aday_sol = None
+            elif sol_dis_siyah or sag_dis_siyah:
+                if KAVSAK_BEKLE_MS > 0:
+                    aday_sol = sol_dis_siyah
+                    aday_t0 = t
+                else:
+                    donus_baslat = sol_dis_siyah
+
+            # 2. PATINAJSIZ HIZLI KOSE DONUSU
+            if donus_baslat is not None:
+                sol_mu = donus_baslat
                 ad = "SOL" if sol_mu else "SAG"
                 kod = MOD_SOL if sol_mu else MOD_SAG
                 yay_t0 = t
@@ -387,10 +426,13 @@ def main():
                 keskin = (ayni_ic < SIYAH_ESIK)
                 aci_sinir = YAY_MAX_ACI_KESKIN if keskin else YAY_MAX_ACI
                 ic_birakti = (l1 >= IC_BEYAZ_ESIK and r1 >= IC_BEYAZ_ESIK)
+                dis_birakti = ((l2 if sol_mu else r2) >= DIS_BEYAZ_ESIK)
+                pre_cikis = False
 
-                # 1. Asama: anlik ters fren
-                sp = YAY_FREN_DC if sol_mu else YAY_DIS_DC
-                gp = YAY_DIS_DC if sol_mu else YAY_FREN_DC
+                # 1. Asama: kisa yumusak ters fren
+                ic_bas = YAY_FREN_DC
+                sp = ic_bas if sol_mu else YAY_DIS_DC
+                gp = YAY_DIS_DC if sol_mu else ic_bas
                 sur_dc(sp, gp)
                 logla(ad + "_BAS", l2, l1, r1, r2, sp, gp, yol, zorla=True)
                 kaydet(kod, l2, l1, r1, r2, sp, gp, zorla=True)
@@ -401,6 +443,7 @@ def main():
                 dugme_dur = False
                 hava_dur = False
                 fren_bitti = False
+                pre_flare = False
                 ic_m = sol_m if sol_mu else sag_m
                 dis_m = sag_m if sol_mu else sol_m
                 saha_y_t0 = -1
@@ -444,11 +487,10 @@ def main():
                     else:
                         saha_y_t0 = -1
 
-                    # Ilk 32 ms karsi dis siyah gorurse kavsak -> iptal
                     if dt_y <= KAVSAK_IPTAL_MS:
                         karsi_raw = rr2_k if sol_mu else rl2_k
                         karsi_n = r2_k if sol_mu else l2_k
-                        if karsi_raw >= SAHA_DISI_RAW_ESIK and karsi_n < KAVSAK_IPTAL_ESIK:
+                        if karsi_raw >= SAHA_DISI_RAW_ESIK and karsi_n < KAVSAK_IPTAL_ESIK and (l1_k < 70 or r1_k < 70):
                             kavsak_iptal = True
                             break
                         if not keskin and dt_y <= 25:
@@ -456,22 +498,34 @@ def main():
                                 keskin = True
                                 aci_sinir = YAY_MAX_ACI_KESKIN
 
-                    # Hiz kontrollu akilli fren: v_ic <= 40 deg/s olunca aninda fren biter (geri kacmaz!)
+                    if l1_k >= IC_BEYAZ_ESIK and r1_k >= IC_BEYAZ_ESIK:
+                        ic_birakti = True
+                    ayni_dis_k = l2_k if sol_mu else r2_k
+                    if ayni_dis_k >= DIS_BEYAZ_ESIK:
+                        dis_birakti = True
+
+                    dyaw = abs(yaw_top - yaw_bas)
+                    if not pre_flare and YAY_PRE_MIN_ACI > 0 and dis_birakti and ic_birakti and dyaw >= YAY_PRE_MIN_ACI and ayni_dis_k < YAY_PRE_DIS_ESIK:
+                        pre_flare = True
+
+                    # Hiz kontrollu yumusak fren + 143 mm iz tutunma siniri + yay ici on-hizlanma
                     if not fren_bitti and (ic_m.speed() <= YAY_FREN_DUR_HIZ or dt_y >= YAY_FREN_MAX_MS):
                         fren_bitti = True
                     if fren_bitti:
-                        ic_d = YAY_IC_KESKIN_DC if keskin else YAY_IC_NORMAL_DC
+                        if pre_flare:
+                            ic_d = YAY_PRE_IC_DC
+                        else:
+                            ic_d = YAY_IC_KESKIN_DC if keskin else YAY_IC_NORMAL_DC
+                            om_enc = abs(dis_m.speed() - ic_m.speed()) * ENC_TO_OM
+                            om_imu = abs(hub.imu.angular_velocity(Axis.Z))
+                            if om_enc > 260.0 and om_imu < 0.72 * om_enc and ic_d < 0.0:
+                                ic_d = 0.0
                         sp = ic_d if sol_mu else YAY_DIS_DC
                         gp = YAY_DIS_DC if sol_mu else ic_d
                         sur_dc(sp, gp)
 
                     kaydet(kod, l2_k, l1_k, r1_k, r2_k, sp, gp)
 
-                    if l1_k >= IC_BEYAZ_ESIK and r1_k >= IC_BEYAZ_ESIK:
-                        ic_birakti = True
-
-                    dyaw = abs(yaw_top - yaw_bas)
-                    ayni_dis_k = l2_k if sol_mu else r2_k
                     dis_temiz = (ayni_dis_k >= YAY_DIS_CIKIS_ESIK) or (dyaw >= YAY_DIS_ZORLA_ACI)
                     bit_esik = YAY_BIT_SIYAH if dyaw >= 25.0 else SIYAH_ESIK
                     cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and dis_temiz and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
@@ -584,15 +638,18 @@ def main():
                     hub.speaker.beep(300, 200)
                     break
 
-                # Donus cikisi hiz esitleme darbesi: duran ic tekeri hizlandirip +20 deg savrulmayi oldur
-                if not aci_asti and CIKIS_MAX_MS > 0:
+                # Donus cikisi yumusak hiz esitleme: dis tekeri 0'a frenlemeden hiz koruyarak ic tekeri topla
+                # Eger cikisi karsi ic sensor tetiklediyse robot zaten cizgiyi gecti -> cok kisa esitleme
+                karsi_ic_tetik = ((r1_k < bit_esik) if sol_mu else (l1_k < bit_esik)) and ((l1_k if sol_mu else r1_k) >= bit_esik)
+                cik_sinir = 10 if karsi_ic_tetik else CIKIS_MAX_MS
+                if not aci_asti and cik_sinir > 0:
                     cik_t0 = sw.time()
                     sp_c = CIKIS_IC_DC if sol_mu else CIKIS_DIS_DC
                     gp_c = CIKIS_DIS_DC if sol_mu else CIKIS_IC_DC
-                    while sw.time() - cik_t0 < CIKIS_MAX_MS:
+                    while sw.time() - cik_t0 < cik_sinir:
                         v_ic = ic_m.speed()
                         v_dis = dis_m.speed()
-                        if v_ic >= v_dis * CIKIS_HIZ_ORAN or abs(hub.imu.angular_velocity(Axis.Z)) < CIKIS_OMEGA_DUR:
+                        if not pre_cikis and (v_ic >= v_dis * CIKIS_HIZ_ORAN or abs(hub.imu.angular_velocity(Axis.Z)) < CIKIS_OMEGA_DUR):
                             break
                         sur_dc(sp_c, gp_c)
                         wait(LOOP_MS)
@@ -609,7 +666,9 @@ def main():
                         if ok_dugme():
                             dugme_dur = True
                             break
-                        if (l2_k if sol_mu else r2_k) < DIS_SIYAH_ESIK:
+                        if pre_cikis and (l1_k < YAY_BIT_SIYAH or r1_k < YAY_BIT_SIYAH):
+                            break
+                        if not pre_cikis and (l2_k if sol_mu else r2_k) < DIS_SIYAH_ESIK:
                             break
                     if dugme_dur:
                         dur()
@@ -640,7 +699,6 @@ def main():
                 hata_pencere = hata
                 son_deriv_t = t
 
-            # Donanim gyro hizi: sola donuste (+), saga donuste (-) -> +K_GYRO*omega sonumler
             omega = hub.imu.angular_velocity(Axis.Z)
             duzeltme = KP_DC * hata + KD_DC * turev_son + dis_katki + K_GYRO * omega
             duzeltme = kirp(duzeltme, MAX_DUZ_DC)
