@@ -1,7 +1,7 @@
 # Fast LEGO Follower - Pybricks v4.1.3 (PYB-3 / Bogazici 4 - 1.40x Disli Roket, ilk guvenli surum)
 # Taban: pyb2_main.py (= r3 v2.5 26.69 sn + K2 cift_ic_yakala + 1.40x guvenli PWM)
 # pyb-3 olculeri (26 Kas 2026, tests/pyb3_sensor_sira.py + pyb3_oto_kalibre.py + pyb3_ileri_test.py):
-#   Sol motor Port E (ileri = ham +, CLOCKWISE), Sag motor Port F (ileri = ham -, COUNTERCLOCKWISE)
+#   Sol motor Port F (ileri = ham +, CLOCKWISE), Sag motor Port E (ileri = ham -, COUNTERCLOCKWISE) [v1-kosu1 sonrasi]
 #   Sensorler soldan saga: D (L2), A (L1), B (R1), C (R2), hepsi tek hizada
 # Geometri: iz=128.0 mm, 1.40x (28T->20T), sensor_ileri=104.0 mm, dis_one=0.0, ic_y=+-12.0, dis_y=+-36.0 mm
 # Rota hafizasi YOK: tum kurallar genel ve iki yonde (CCW / CW) tam simetriktir.
@@ -29,10 +29,10 @@ CAL_INV = (
 )
 
 # --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 K1: 6/6 CCW+CW tam tur] ---
-TEMEL_DC = 68.0          # 1.40x disli icin guvenli baslangic PWM (ilk tam turdan sonra 76->84->88 artir)
-DUZ_MAX_DC = 82.0        # 1.40x disli ile ~850 mm/s guvenli tavan (sonra 90->98->100)
+TEMEL_DC = 50.0          # pyb3 v1.1: v1 68'de 1.40x disliyle duzluk ~750 mm/s cikti (kuzeyking %98 hizi), ilk tur icin dusuruldu
+DUZ_MAX_DC = 60.0        # pyb3 v1.1: 82 -> 60 (~550 mm/s beklenen), tam turdan sonra kademeli artir
 DUZ_RAMPA_10MS = 5.0     # Her 10 ms'de PWM artisi (84 -> 98 ~28 ms)
-KAVSAK_DC = 80.0         # Kavsak gecis PWM
+KAVSAK_DC = 58.0         # Kavsak gecis PWM (pyb3 v1.1: 80 -> 58)
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI (v2.2 yumusak mimari) ---
 KP_DC = 0.44             # Ic sensor farki (l1 - r1) oransal kazanci
@@ -57,11 +57,11 @@ HAVA_RAW_ESIK = 3.5
 SAHA_DISI_RAW_ESIK = 3.0
 HAVA_MS = 30
 SAHA_DISI_MS = 45
-KAYIP_DUR_MS = 2500
+KAYIP_DUR_MS = 400        # pyb3 v1.1: 2500 -> 400. En uzun GAP boslugu 60 mm; v1'de robot 81 cm kor gidip sahayi kesti
 MAX_SURE_MS = 55000
 
 # --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME [v2.5] ---
-YAY_DIS_DC = 78.0        # 1.40x disli guvenli donus dis teker PWM (sonra 86->94->100)
+YAY_DIS_DC = 60.0        # pyb3 v1.1: 78 -> 60, v1'de 10 L90C cikisinda 37 derece savrulma
 YAY_FREN_DC = -100.0     # Kisa kontrollu fren (42 ms / 480 deg/s'de kesilir -> geri kacma/patinaj yok)
 YAY_FREN_DUR_HIZ = 480   # deg/s (>= 450): speed() gecikmeli -> erken kesilince geri kacmaz
 YAY_FREN_MAX_MS = 42     # <= 45 ms fren sure siniri
@@ -178,8 +178,8 @@ def hex_parca(buf, bas, kmax, j, k):
 
 def main():
     hub = PrimeHub()
-    sol_m = Motor(Port.E, Direction.CLOCKWISE)         # pyb3_ileri_test: E+ ileri
-    sag_m = Motor(Port.F, Direction.COUNTERCLOCKWISE)  # pyb3_ileri_test: F- ileri
+    sol_m = Motor(Port.F, Direction.CLOCKWISE)         # pyb3-v1-kosu1: robot geri gitti -> sol = F (ham + ileri)
+    sag_m = Motor(Port.E, Direction.COUNTERCLOCKWISE)  # sag = E (ham - ileri)
     s_l2 = ColorSensor(Port.D)
     s_l1 = ColorSensor(Port.A)
     s_r1 = ColorSensor(Port.B)
