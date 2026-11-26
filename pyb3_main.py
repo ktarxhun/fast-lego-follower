@@ -57,7 +57,7 @@ HAVA_RAW_ESIK = 3.5
 SAHA_DISI_RAW_ESIK = 3.0
 HAVA_MS = 30
 SAHA_DISI_MS = 45
-KAYIP_ESIK = 90           # pyb3 v1.3: kayip = TUM sensorler >= 90 (v1.2 cizgide 56-80 gri okurken SIYAH_ESIK 45 ile sahte DUR_KAYIP verdi)
+KAYIP_ESIK = 85           # pyb3 v1.4: 90 -> 85 (v1.3 sonunda beyaz zemin 89-97 okuyup sayaci surekli sifirladi). v1.3: kayip = TUM sensorler >= 90 (v1.2 cizgide 56-80 gri okurken SIYAH_ESIK 45 ile sahte DUR_KAYIP verdi)
 KAYIP_DUR_MS = 800        # pyb3 v1.2: 400 -> 800 (cizgi iki ic sensor arasinda ortadayken de hepsi beyaz okunuyor). v1.1: 2500 -> 400. En uzun GAP boslugu 60 mm; v1'de robot 81 cm kor gidip sahayi kesti
 MAX_SURE_MS = 55000
 
