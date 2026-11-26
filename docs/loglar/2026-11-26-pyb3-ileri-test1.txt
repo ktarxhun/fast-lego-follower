@@ -1,0 +1,5 @@
+Searching for pyb-3...
+PYB3_ILERI BAS | pil_mV= 7262
+ILERI_KOMUT(E+,F-) sonrasi: E_aci= 22 F_aci= -22 heading= 0.1
+GERI_DONUS sonrasi: E_aci= 0 F_aci= 0 heading= 0.5
+PYB3_ILERI SON

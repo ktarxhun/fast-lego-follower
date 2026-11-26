@@ -42,8 +42,11 @@ class PybricksSimWorld:
     def __init__(self, img, x0, y0, h0_rad, pil_mv=8050, grip_omega=315.0,
                  max_sure_ms=42000, sensor_ileri=85.0, dis_one=8.0,
                  ic_y=12.0, dis_y=36.0, sensor_r=4.5, stop_after_lap_mm=450.0,
-                 log_buf=None, iz_mm=IZ_MM, vmax_ref_deg=1095.0):
+                 log_buf=None, iz_mm=IZ_MM, vmax_ref_deg=1095.0,
+                 port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX):
         self.img = img
+        self.cal_min = tuple(cal_min)
+        self.cal_max = tuple(cal_max)
         self.H_px, self.W_px = img.shape
         self.x = float(x0)
         self.y = float(y0)
@@ -58,12 +61,14 @@ class PybricksSimWorld:
         self.stop_after_lap_mm = float(stop_after_lap_mm)
         self.log_buf = log_buf
 
-        # Sensor offsets in robot frame (x forward, y left): C(L2), A(L1), B(R1), D(R2)
+        # Sensor offsets in robot frame (x forward, y left). port_sira soldan saga L2, L1, R1, R2
+        # (kuzeyking "CABD", pyb-3 "DABC"). cal_min/cal_max ayni sirada (L2, L1, R1, R2).
+        ps = port_sira
         self.sensor_pos = {
-            "C": (sensor_ileri + dis_one, +dis_y, 0),
-            "A": (sensor_ileri, +ic_y, 1),
-            "B": (sensor_ileri, -ic_y, 2),
-            "D": (sensor_ileri + dis_one, -dis_y, 3),
+            ps[0]: (sensor_ileri + dis_one, +dis_y, 0),
+            ps[1]: (sensor_ileri, +ic_y, 1),
+            ps[2]: (sensor_ileri, -ic_y, 2),
+            ps[3]: (sensor_ileri + dis_one, -dis_y, 3),
         }
         self.sensor_r = float(sensor_r)
 
@@ -186,7 +191,7 @@ class PybricksSimWorld:
             return 1.5
         gray = acc / cnt / 255.0
         # Real sensor reads ~88% on white mat due to ambient/calibration margin
-        return CAL_MIN[idx] + gray * 0.90 * (CAL_MAX[idx] - CAL_MIN[idx])
+        return self.cal_min[idx] + gray * 0.90 * (self.cal_max[idx] - self.cal_min[idx])
 
 
 def make_pybricks_modules(world):
@@ -390,13 +395,15 @@ def start_pose(yon="ccw", bas_mm=5350.0, sensor_ileri=85.0):
 
 def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0,
             sensor_ileri=85.0, max_sure_ms=42000, log_out=None,
-            iz_mm=IZ_MM, dis_one=8.0, ic_y=12.0, dis_y=36.0, vmax_ref_deg=1095.0):
+            iz_mm=IZ_MM, dis_one=8.0, ic_y=12.0, dis_y=36.0, vmax_ref_deg=1095.0,
+            port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX):
     img, x0, y0, h0 = start_pose(yon=yon, bas_mm=bas_mm, sensor_ileri=sensor_ileri)
     buf = io.StringIO()
     world = PybricksSimWorld(
         img, x0, y0, h0, pil_mv=pil_mv, grip_omega=grip_omega,
         sensor_ileri=sensor_ileri, max_sure_ms=max_sure_ms, log_buf=buf,
-        iz_mm=iz_mm, dis_one=dis_one, ic_y=ic_y, dis_y=dis_y, vmax_ref_deg=vmax_ref_deg
+        iz_mm=iz_mm, dis_one=dis_one, ic_y=ic_y, dis_y=dis_y, vmax_ref_deg=vmax_ref_deg,
+        port_sira=port_sira, cal_min=cal_min, cal_max=cal_max
     )
     mods = make_pybricks_modules(world)
     saved_mods = {k: sys.modules.get(k) for k in mods}
@@ -443,6 +450,9 @@ def main():
     ap.add_argument("--ic-y", type=float, default=12.0, help="Ic sensor yanal mesafesi (+-mm)")
     ap.add_argument("--dis-y", type=float, default=36.0, help="Dis sensor yanal mesafesi (+-mm)")
     ap.add_argument("--vmax-ref", type=float, default=1095.0, help="8050 mV referans motor hizi (deg/s)")
+    ap.add_argument("--port-sira", default="CABD", help="Soldan saga L2 L1 R1 R2 portlari (pyb-3: DABC)")
+    ap.add_argument("--cal-min", default=None, help="Virgullu ham siyah degerleri, L2,L1,R1,R2 sirasinda")
+    ap.add_argument("--cal-max", default=None, help="Virgullu ham beyaz degerleri, L2,L1,R1,R2 sirasinda")
     ap.add_argument("--sure", type=int, default=42000)
     ap.add_argument("--log", required=True)
     args = ap.parse_args()
@@ -450,7 +460,10 @@ def main():
                           pil_mv=args.pil_mv, grip_omega=args.grip,
                           sensor_ileri=args.ileri, max_sure_ms=args.sure, log_out=args.log,
                           iz_mm=args.iz, dis_one=args.dis_one, ic_y=args.ic_y,
-                          dis_y=args.dis_y, vmax_ref_deg=args.vmax_ref)
+                          dis_y=args.dis_y, vmax_ref_deg=args.vmax_ref,
+                          port_sira=args.port_sira,
+                          cal_min=tuple(float(x) for x in args.cal_min.split(",")) if args.cal_min else CAL_MIN,
+                          cal_max=tuple(float(x) for x in args.cal_max.split(",")) if args.cal_max else CAL_MAX)
     print(f"Sim bitti: t={world.t_ms/1000:.2f}s, yol={world.total_yol:.0f}mm, bitis_aday={world.bitis_t/1000 if world.bitis_t else None}")
 
 
