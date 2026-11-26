@@ -269,28 +269,33 @@ def build_model():
     step()
 
     # =========================================================================
-    # STEP 7: 4x Renk Sensoru Tek Duz Hizada (+104 mm, +-12/+-36 mm, 8.3 mm)
+    # STEP 7: 4x Renk Sensoru Tek Duz Hizada (+104 mm, +-16/+-40 mm, 8.3 mm)
     # =========================================================================
-    comment("=== ADIM 7: 4x Renk Sensoru Tek Duz Hizada (22 parca) ===")
+    # Sifir yarim burc, sifir aks: ortada 1 studluk 3L kiris (32523) sayesinde
+    # 4 sensor toplam 13 stud (tek sayi) olur ve 9L kollara (X=+-140) dogrudan
+    # standart siyah 2L pinlerle (2780) sifir boslukla kilitlenir!
+    comment("=== ADIM 7: 4x Renk Sensoru Tek Duz Hizada (15 parca, %100 pinli) ===")
     sensor_meta = [
-        (-90, "L2 Sol Dis Sensor (Port C, -36 mm, +104 mm)"),
-        (-30, "L1 Sol Ic Sensor (Port A, -12 mm, +104 mm)"),
-        (30, "R1 Sag Ic Sensor (Port B, +12 mm, +104 mm)"),
-        (90, "R2 Sag Dis Sensor (Port D, +36 mm, +104 mm)"),
+        (-100, "L2 Sol Dis Sensor (Port C, -40 mm, +104 mm)"),
+        (-40,  "L1 Sol Ic Sensor (Port A, -16 mm, +104 mm)"),
+        (40,   "R1 Sag Ic Sensor (Port B, +16 mm, +104 mm)"),
+        (100,  "R2 Sag Dis Sensor (Port D, +40 mm, +104 mm)"),
     ]
     for sx, note in sensor_meta:
         part(15, sx, 40, 260, R_SENSOR, "37308.dat", note)
-    # 6x siyah 2L pin: 4 sensoru kendi yan kor deliklerinden sifir boslukla tek blok yapar!
-    for px in (-60, 0, 60):
+    # Orta 1 stud ara parcasi: 3L kiris (X=0, Y=+40, Z=+240..+280) + 2x mavi 3L pin (6558)
+    # L1 (-20) + 3L kiris (0) + R1 (+20) tek hamlede kilitlenir!
+    part(72, 0, 40, 260, R_YZ_XHOLE, "32523.dat", "Orta 3L sensor ara kirisi (X=0, 1 stud bosluk)")
+    for pz in (240, 280):
+        part(1, 0, 40, pz, R_PIN_X, "6558.dat")
+    # L2-L1 (X=-70) ve R1-R2 (X=+70) arasi 4x siyah 2L pin
+    for px in (-70, 70):
         for pz in (240, 280):
             part(0, px, 40, pz, R_PIN_X, "2780.dat")
-    # 4x 3L aks + 8x yarim burc: 4-sensor blogunu sol/sag 9L on kollara sifir tasmayla kilitler!
-    # Aks X=+-100..+-160: sensor dis deligi (+-100..+-120) + yarim burc (+-125) + 9L kol (+-140) + dis yarim burc (+-155)
-    for s in (-1, 1):
+    # Dis sensorleri (L2 X=-120, R2 X=+120) dogrudan 9L on kollara (X=+-140) kilitleyen 4x siyah 2L pin
+    for px in (-130, 130):
         for pz in (240, 280):
-            part(14, s * 130, 40, pz, R_PIN_X, "4519.dat")
-            part(14, s * 125, 40, pz, R_Z_TO_X, "4265c.dat")
-            part(14, s * 155, 40, pz, R_Z_TO_X, "4265c.dat")
+            part(0, px, 40, pz, R_PIN_X, "2780.dat")
     step()
 
     lines.append("0 NOFILE")

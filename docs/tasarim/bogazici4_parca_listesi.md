@@ -2,66 +2,65 @@
 
 - **3D Model Dosyasi:** [bogazici4_temiz_roket.mpd](file:///home/kuzey/Projeler/fast-lego-follower/docs/tasarim/bogazici4_temiz_roket.mpd)
 - **Uretici ve Dogrulama Scriptleri:** [bogazici4_uret.py](file:///home/kuzey/Projeler/fast-lego-follower/scripts/bogazici4_uret.py) | [cad_dogrula.py](file:///home/kuzey/Projeler/fast-lego-follower/scripts/cad_dogrula.py)
-- **Parca Uyumlulugu:** %100 orijinal LEGO Education SPIKE Prime (`45678` + `45680` Ek Seti) parcalari.
+- **Parca Uyumlulugu:** %100 resmi LEGO Education SPIKE Prime (`45678` + `45680` Ek Seti) envanterinden dogrulandi. **Sifir yarim burc (`4265c` yok).**
 - **Mekanik Denetim Sonucu (`cad_dogrula.py`):** **0 hata**, **0 carpisma**, **0 bosta/hayalet pin**, **0 tasan aks**, **1 tek rijit govde**.
 
 ## Dogrulanmis Fiziksel Ozellikler ve Yarisma Kurali Kontrolu
 
 | Ozellik | Deger | Fibonacci LLF Siniri / Hedef |
 |---|---|---|
-| Toplam parca sayisi | **107 parca** (23 farkli tur, 7 yapim adimi) | Eski 154 parcadan %30 daha sade |
+| Toplam parca sayisi | **100 parca** (22 farkli tur, 7 yapim adimi) | Eski 154 parcadan %35 daha sade |
 | Boyutlar (G x Y x U) | **152.0 x 95.9 x 223.6 mm** | <= 250 x 250 x 250 mm (UYGUN) |
-| Toplam agirlik | **622.3 g** (eski 673 g'dan 51 g hafif!) | <= 1000 g (Esitlikte hafif robot kazanir) |
+| Toplam agirlik | **621.8 g** (eski 673 g'dan 51 g hafif!) | <= 1000 g (Esitlikte hafif robot kazanir) |
 | Disli orani | **1.40x** (28T `46372` -> 20T `32269`, tam 3.000 stud = 60 LDU) | Cift yatakli, sifir dis atlama |
 | Tekerlekler ve iz | **2x 88 mm SPIKE teker**, iz genisligi **128.0 mm** | Teker-sasi arasi 5.0 mm temiz bosluk |
-| Agirlik merkezi (CoM) | `X = 0.00 mm`, yukseklik `50.8 mm`, aks gerisi `-22.0 mm` | Tam simetrik |
-| Agirlik dagilimi | **%77.0 tahrik tekerleri** / **%23.0 tek arka celik bilye** | Yuksek tutunma, sifir patinaj |
-| Fren burun dalisi esigi | **`4.26 m/s^2`** | >= 4.0 m/s^2 (Devrilmez) |
+| Agirlik merkezi (CoM) | `X = 0.00 mm`, yukseklik `50.8 mm`, aks gerisi `-22.1 mm` | Tam simetrik |
+| Agirlik dagilimi | **%76.9 tahrik tekerleri** / **%23.1 tek arka celik bilye** | Yuksek tutunma, sifir patinaj |
+| Fren burun dalisi esigi | **`4.28 m/s^2`** | >= 4.0 m/s^2 (Devrilmez) |
 | Zemin duzey farki | Teker vs arka celik bilye **`+0.51 mm`** | <= 0.6 mm (Tam terazi) |
-| On sensor dizilimi | **4x duz hizada**, aksa **`+104.0 mm`** onde, **`+-12 / +-36 mm`** (72 mm) | Yerden yukseklik **`8.31 mm`** |
+| On sensor dizilimi | **4x tek duz hizada**, aksa **`+104.0 mm`** onde, **`+-16 / +-40 mm`** (ortada 1 stud 3L kiris) | Yerden yukseklik **`8.31 mm`**, %100 pinli |
 | Port ve kablo erisimi | 6 Hub portu (`A-F`), USB-C, 4 sensor ve 2 motor kablosu **%100 acik** | Sifir sikisma |
 
 ## Port ve Kablo Baglanti Semasi
 
 | Hub Portu | Baglanan Eleman | Konum |
 |---|---|---|
-| **Port A** | Sol Ic Renk Sensoru (`L1`) | `-12 mm`, `+104 mm` |
-| **Port B** | Sag Ic Renk Sensoru (`R1`) | `+12 mm`, `+104 mm` |
-| **Port C** | Sol Dis Renk Sensoru (`L2`) | `-36 mm`, `+104 mm` |
-| **Port D** | Sag Dis Renk Sensoru (`R2`) | `+36 mm`, `+104 mm` |
+| **Port A** | Sol Ic Renk Sensoru (`L1`) | `-16 mm`, `+104 mm` |
+| **Port B** | Sag Ic Renk Sensoru (`R1`) | `+16 mm`, `+104 mm` |
+| **Port C** | Sol Dis Renk Sensoru (`L2`) | `-40 mm`, `+104 mm` |
+| **Port D** | Sag Dis Renk Sensoru (`R2`) | `+40 mm`, `+104 mm` |
 | **Port E** | Sol Buyuk Motor (`54675`) | Sol tahrik (28T -> 20T) |
 | **Port F** | Sag Buyuk Motor (`54675`) | Sag tahrik (28T -> 20T) |
 
 > **Onemli yazilim notu:** 1.40x disli kutusu (tek kademe disli cifti) teker yonunu motora gore ters cevirir. `aday_disli.py` veya yeni yazilimda motor yonlerini (`CCW`/`CW`) buna gore ayarlayip pistte tek adimlik yon testiyle dogrulayacagiz.
 
-## Tam Parca Listesi (BOM, Toplam 107 Parca)
+## Tam Parca Listesi (BOM, Toplam 100 Parca)
 
-| Adet | LEGO Parca No | Parca Adi | Renk (SPIKE) | Birim (g) | Toplam (g) |
+| Adet | LEGO Parca No | Parca Adi | Renk / Set | Birim (g) | Toplam (g) |
 |---:|---|---|---|---:|---:|
-| **1** | `45601c01` | SPIKE Prime 6-Port Hub + Batarya | Beyaz / Sari | 210.00 | 210.0 |
-| **2** | `54675` | Buyuk SPIKE Aci Motoru (Large Angular Motor) | Beyaz / Turkuaz | 75.00 | 150.0 |
-| **4** | `37308` | SPIKE Renk Sensoru (Color Sensor) | Beyaz / Siyah | 20.00 | 80.0 |
-| **2** | `49295` | 88 mm SPIKE Tekerlek (Tumlesik Lastikli) | Siyah / Turkuaz | 30.00 | 60.0 |
-| **1** | `39370` | 5x3 Celik Bilye Yuvasi (Ball Caster Frame) | Acik Gri | 4.50 | 4.5 |
-| **1** | `99948` | 18 mm Celik Bilye (Metal Ball) | Metalik Gri | 24.00 | 24.0 |
-| **2** | `46372` | 28 Disli Cift Konik Disli (28T Gear) | Turkuaz / Mavi | 3.50 | 7.0 |
-| **2** | `32269` | 20 Disli Cift Konik Disli (20T Gear) | Siyah | 1.60 | 3.2 |
-| **1** | `64179` | 5x7 Acik Merkezli Cerceve (Open Frame) | Koyu Gri | 4.80 | 4.8 |
-| **2** | `39793` | 3x3 Biskuvi Cerceve (Biscuit Frame) | Turkuaz | 1.60 | 3.2 |
-| **2** | `32278` | 1x15 Duz Kiris (15L Liftarm) | Turkuaz / Mavi | 5.30 | 10.6 |
-| **1** | `32525` | 1x11 Duz Kiris (11L Liftarm) | Koyu Gri | 3.90 | 3.9 |
-| **6** | `40490` | 1x9 Duz Kiris (9L Liftarm) | Koyu / Acik Gri | 3.20 | 19.2 |
-| **4** | `32524` | 1x7 Duz Kiris (7L Liftarm) | Koyu Gri | 2.50 | 10.0 |
-| **2** | `32316` | 1x5 Duz Kiris (5L Liftarm) | Acik Gri | 1.80 | 3.6 |
-| **4** | `32526` | 3x5 L-Kiris (90 Derece Bent Liftarm) | Acik Gri | 2.50 | 10.0 |
-| **36** | `2780` | 2L Siyah Surtunmeli Pin (Friction Pin) | Siyah | 0.21 | 7.6 |
-| **14** | `6558` | 3L Mavi Surtunmeli Pin (Long Friction Pin) | Mavi | 0.32 | 4.5 |
-| **4** | `4519` | 3L Aks (Axle 3L) | Sari / Gri | 0.35 | 1.4 |
-| **2** | `3705` | 4L Aks (Axle 4L) | Siyah | 0.48 | 1.0 |
-| **2** | `3706` | 6L Aks (Axle 6L) | Siyah | 0.72 | 1.4 |
-| **4** | `3713` | Tam Burc (Full Bush) | Acik Gri | 0.30 | 1.2 |
-| **8** | `4265c` | Yarim Burc (Half Bush) | Sari | 0.16 | 1.3 |
-| **107** | | **TOPLAM** | | | **622.3 g** |
+| **1** | `45601c01` | SPIKE Prime 6-Port Hub + Batarya | Beyaz / Sari (45678) | 210.00 | 210.0 |
+| **2** | `54675` | Buyuk SPIKE Aci Motoru (Large Angular Motor) | Beyaz / Turkuaz (45678+45680) | 75.00 | 150.0 |
+| **4** | `37308` | SPIKE Renk Sensoru (Color Sensor) | Beyaz / Siyah (45678+45680) | 20.00 | 80.0 |
+| **2** | `49295` | 88 mm SPIKE Tekerlek (Tumlesik Lastikli) | Siyah / Turkuaz (45680) | 30.00 | 60.0 |
+| **1** | `39370` | 5x3 Celik Bilye Yuvasi (Ball Caster Frame) | Acik Gri (45678+45680) | 4.50 | 4.5 |
+| **1** | `99948` | 18 mm Celik Bilye (Metal Ball) | Metalik Gri (45678+45680) | 24.00 | 24.0 |
+| **2** | `46372` | 28 Disli Cift Konik Disli (28T Gear) | Turkuaz / Mavi (45678+45680) | 3.50 | 7.0 |
+| **2** | `32269` | 20 Disli Cift Konik Disli (20T Gear) | Siyah (45678+45680) | 1.60 | 3.2 |
+| **1** | `64179` | 5x7 Acik Merkezli Cerceve (Open Frame) | Koyu Gri (45678+45680) | 4.80 | 4.8 |
+| **2** | `39793` | 3x3 Biskuvi Cerceve (Biscuit Frame) | Turkuaz (45678+45680) | 1.60 | 3.2 |
+| **2** | `32278` | 1x15 Duz Kiris (15L Liftarm) | Turkuaz / Mavi (45678+45680) | 5.30 | 10.6 |
+| **1** | `32525` | 1x11 Duz Kiris (11L Liftarm) | Koyu Gri (45678+45680) | 3.90 | 3.9 |
+| **6** | `40490` | 1x9 Duz Kiris (9L Liftarm) | Koyu / Acik Gri (45678+45680) | 3.20 | 19.2 |
+| **4** | `32524` | 1x7 Duz Kiris (7L Liftarm) | Koyu Gri (45678+45680) | 2.50 | 10.0 |
+| **2** | `32316` | 1x5 Duz Kiris (5L Liftarm) | Acik Gri (45678+45680) | 1.80 | 3.6 |
+| **1** | `32523` | 1x3 Duz Kiris (3L Liftarm) | Koyu Gri (45678+45680) | 1.10 | 1.1 |
+| **4** | `32526` | 3x5 L-Kiris (90 Derece Bent Liftarm) | Acik Gri (45678+45680) | 2.50 | 10.0 |
+| **38** | `2780` | 2L Siyah Surtunmeli Pin (Friction Pin) | Siyah (45678+45680) | 0.21 | 8.0 |
+| **16** | `6558` | 3L Mavi Surtunmeli Pin (Long Friction Pin) | Mavi (45678+45680) | 0.32 | 5.1 |
+| **2** | `3705` | 4L Aks (Axle 4L) | Siyah (45678+45680) | 0.48 | 1.0 |
+| **2** | `3706` | 6L Aks (Axle 6L) | Siyah (45680) | 0.72 | 1.4 |
+| **4** | `3713` | Tam Burc (Full Bush) | Acik Gri (45678+45680) | 0.30 | 1.2 |
+| **100** | | **TOPLAM** | | | **621.8 g** |
 
 ## Adim Adim Yapim Plani (LeoCAD `0 STEP` Sirasiyla Birebir)
 
@@ -103,11 +102,11 @@ Arka bilye yuvasina celik bilyeyi yerlestir. Hub arka yuzundeki deliklerden bily
 
 - **Bu adimdaki parcalar (12 adet):** **8x** `2780` (2L Siyah Surtunmeli Pin (Friction Pin)), **2x** `40490` (1x9 Duz Kiris (9L Liftarm)), **1x** `39370` (5x3 Celik Bilye Yuvasi (Ball Caster Frame)), **1x** `99948` (18 mm Celik Bilye (Metal Ball))
 
-### Adim 7: 4x Renk Sensoru Tek Duz Hizada (22 parca)
+### Adim 7: 4x Renk Sensoru Tek Duz Hizada (15 parca, %100 pinli)
 
-4 renk sensorunu lensler asagi bakacak sekilde yan yana koy ve aralarini 6 siyah pinle tek blok yap. Sol ve sag dis deliklere 3L aks + ic yarim burc + 9L kol + dis yarim burc seklinde sabitle (aks ucu sifir biter, kablo cikislari yukari tamamen aciktir).
+4 renk sensorunu lensler asagi bakacak sekilde yan yana koy; orta iki sensor (L1 ve R1) arasina 1 adet 3L kiris (32523) koyup 2 mavi 3L pinle (6558) kilitle. Dis sensorleri ic sensorlere 4 siyah pinle, ardindan tum 4-sensor blogunu sol ve sag 9L on kollara dogrudan 4 siyah pinle sabitle (sifir yarim burc, sifir sensor aksi, kablolar yukari tamamen acik).
 
-- **Bu adimdaki parcalar (22 adet):** **8x** `4265c` (Yarim Burc (Half Bush)), **6x** `2780` (2L Siyah Surtunmeli Pin (Friction Pin)), **4x** `37308` (SPIKE Renk Sensoru (Color Sensor)), **4x** `4519` (3L Aks (Axle 3L))
+- **Bu adimdaki parcalar (15 adet):** **8x** `2780` (2L Siyah Surtunmeli Pin (Friction Pin)), **4x** `37308` (SPIKE Renk Sensoru (Color Sensor)), **2x** `6558` (3L Mavi Surtunmeli Pin (Long Friction Pin)), **1x** `32523` (1x3 Duz Kiris (3L Liftarm))
 
 ## 6 Aci Dogrulama Renderleri
 

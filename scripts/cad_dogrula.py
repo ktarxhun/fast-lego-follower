@@ -632,8 +632,11 @@ def audit_mpd(path):
         ("Left Motor Cable Rear", (-34, -17, -10, +10, -248, -212)),
         ("Right Motor Cable Rear", (17, 34, -10, +10, -248, -212)),
     ]
-    for sx in (-90, -30, 30, 90):
-        keepouts.append((f"Sensor Cable X={sx}", (sx - 10, sx + 10, -10, +28, +250, +270)))
+    # Dynamically check cable clearance above EVERY 37308 Color Sensor in the model!
+    for p in parts:
+        if p["fn"] == "37308.dat":
+            sx, sy, sz = p["pos"]
+            keepouts.append((f"Sensor Cable X={sx:.0f}", (sx - 10, sx + 10, sy - 50, sy - 12, sz - 10, sz + 10)))
 
     ko_hits = 0
     for kname, kbox in keepouts:
