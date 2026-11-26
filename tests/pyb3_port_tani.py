@@ -1,4 +1,4 @@
-# pyb-3 (Bogazici 4) SIFIR HAREKETLI Port Tanima + Siyah/Beyaz Kalibrasyon (6 sn)
+# pyb-3 (Bogazici 4) SIFIR HAREKETLI Port Tanima + Siyah/Beyaz Kalibrasyon (15 sn)
 # Motorlari HIC calistirmaz! Robotu elle siyah cizginin ustunden SOLDAN SAGA yavasca gecir.
 from pybricks.hubs import PrimeHub
 from pybricks.parameters import Port
@@ -31,13 +31,13 @@ for ad, p in portlar:
 
 if len(sensorler) == 4:
     hub.speaker.beep(880, 120)
-    print("SIMDI 6 SN BOYUNCA ROBOTU ELLE CIZGININ USTUNDEN SOLDAN SAGA KAYDIR (veya tek tek siyah goster)...")
+    print("SIMDI 15 SN BOYUNCA ROBOTU ELLE CIZGININ USTUNDEN SOLDAN SAGA KAYDIR (veya tek tek siyah goster)...")
     pmin = [999.0] * 4
     pmax = [-1.0] * 4
     ilk_siyah_ms = [None] * 4
     sw = StopWatch()
     son_yaz = -500
-    while sw.time() < 6000:
+    while sw.time() < 15000:
         t = sw.time()
         vals = []
         for i, (ad, s) in enumerate(sensorler):
@@ -47,9 +47,9 @@ if len(sensorler) == 4:
                 pmin[i] = v
             if v > pmax[i]:
                 pmax[i] = v
-            if ilk_siyah_ms[i] is None and v < 22:
+            if ilk_siyah_ms[i] is None and v < pmax[i] - 30:
                 ilk_siyah_ms[i] = t
-        if t - son_yaz >= 400:
+        if t - son_yaz >= 250:
             son_yaz = t
             satir = " ".join(f"{sensorler[i][0]}={vals[i]:4.1f}" for i in range(4))
             print(f"T={t:4d}ms | {satir}")

@@ -1,0 +1,13 @@
+Searching for pyb-3...
+PYB3_OTO BAS | pil_mV= 7271
+DENEME (+,+): heading= 26.2 E_aci= 20 F_aci= 26
+DONUS KOMUTU: E=+, F= +
+ASAMA1 komut= 1 heading= 70.7
+ASAMA2 komut= -1 heading= -18.2
+SON heading= 38.3 E_aci= 45 F_aci= 25
+CAL Port.A SIYAH=14.0 BEYAZ=99.5 ARALIK=85.5 siyah_heading=9.7
+CAL Port.B SIYAH=13.9 BEYAZ=99.6 ARALIK=85.7 siyah_heading=-0.2
+CAL Port.C SIYAH=13.7 BEYAZ=99.5 ARALIK=85.8 siyah_heading=-12.4
+CAL Port.D SIYAH=13.5 BEYAZ=99.3 ARALIK=85.8 siyah_heading=23.9
+SOLDAN_SAGA (siyah_heading buyukten kucuge): D A B C
+PYB3_OTO SON

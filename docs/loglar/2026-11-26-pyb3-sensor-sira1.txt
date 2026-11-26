@@ -1,0 +1,12 @@
+Searching for pyb-3...
+PYB3_SIRA BAS | pil_mV= 7266
+ADIM 1 -> cizgiyi EN SOL sensorun altina koy
+ADIM 1 = Port.D (siyah=13.1)
+ADIM 2 -> cizgiyi SOL ORTA sensorun altina koy
+ADIM 2 = Port.A (siyah=14.9)
+ADIM 3 -> cizgiyi SAG ORTA sensorun altina koy
+ADIM 3 = Port.B (siyah=13.4)
+ADIM 4 -> cizgiyi EN SAG sensorun altina koy
+ADIM 4 = Port.C (siyah=13.4)
+SOLDAN_SAGA: D A B C
+PYB3_SIRA SON

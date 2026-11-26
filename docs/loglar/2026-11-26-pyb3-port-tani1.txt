@@ -1,0 +1,31 @@
+Searching for pyb-3...
+  0%|          | 0.00/1.42k [00:00<?, ?B/s] 36%|███▌      | 507/1.42k [00:00<00:00, 2.68kB/s] 72%|███████▏  | 1.01k/1.42k [00:00<00:00, 2.63kB/s]100%|██████████| 1.42k/1.42k [00:00<00:00, 1.50kB/s]100%|██████████| 1.42k/1.42k [00:00<00:00, 1.72kB/s]
+PYB3_TANI BAS | pil_mV= 7284
+PORT A = COLOR_SENSOR
+PORT B = COLOR_SENSOR
+PORT C = COLOR_SENSOR
+PORT D = COLOR_SENSOR
+PORT E = MOTOR (angle= 81 )
+PORT F = MOTOR (angle= -99 )
+SIMDI 6 SN BOYUNCA ROBOTU ELLE CIZGININ USTUNDEN SOLDAN SAGA KAYDIR (veya tek tek siyah goster)...
+T=   0ms | A=97.8 B=96.8 C=98.9 D=98.8
+T= 407ms | A=97.1 B=95.0 C=97.1 D=98.8
+T= 816ms | A=96.4 B=96.9 C=98.0 D=98.8
+T=1218ms | A=95.7 B=97.7 C=98.9 D=98.6
+T=1624ms | A=95.5 B=96.4 C=96.9 D=97.7
+T=2024ms | A=96.2 B=98.5 C=97.8 D=97.0
+T=2429ms | A=96.5 B=98.9 C=99.0 D=96.4
+T=2838ms | A=96.5 B=96.8 C=97.2 D=96.4
+T=3246ms | A=97.3 B=98.4 C=97.5 D=96.4
+T=3654ms | A=98.2 B=98.4 C=99.0 D=97.2
+T=4056ms | A=98.2 B=95.6 C=97.5 D=98.0
+T=4463ms | A=97.4 B=96.3 C=97.3 D=98.8
+T=4868ms | A=96.9 B=97.0 C=98.8 D=98.8
+T=5277ms | A=97.1 B=95.0 C=97.6 D=98.8
+T=5684ms | A=96.6 B=96.7 C=97.3 D=98.9
+--- OZET ---
+CAL Port.A: SIYAH=94.5 BEYAZ=99.0 ARALIK=4.5 ilk_siyah_ms=None
+CAL Port.B: SIYAH=95.0 BEYAZ=99.0 ARALIK=4.0 ilk_siyah_ms=None
+CAL Port.C: SIYAH=96.9 BEYAZ=99.0 ARALIK=2.1 ilk_siyah_ms=None
+CAL Port.D: SIYAH=96.3 BEYAZ=98.9 ARALIK=2.6 ilk_siyah_ms=None
+PYB3_TANI SON
