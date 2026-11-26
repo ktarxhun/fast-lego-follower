@@ -35,10 +35,10 @@ DUZ_RAMPA_10MS = 5.0     # Her 10 ms'de PWM artisi (84 -> 98 ~28 ms)
 KAVSAK_DC = 58.0         # Kavsak gecis PWM (pyb3 v1.1: 80 -> 58)
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI (v2.2 yumusak mimari) ---
-KP_DC = 0.44             # Ic sensor farki (l1 - r1) oransal kazanci
-KD_DC = 0.20             # 10 ms pencereli turev kazanci
+KP_DC = 0.22             # pyb3 v1.2: 0.44 -> 0.22. pyb-3 sensorleri gri vermiyor (beyaz 99 / siyah 14), tek sensor degince tam darbe zikzak yapiyordu
+KD_DC = 0.10             # pyb3 v1.2: 0.20 -> 0.10
 DIS_GRI_KAZANC = 0.22    # Dis sensor gri bolgedeyken (<= 0.25) erken yumusak duzeltme
-K_GYRO = 0.15            # hub.imu.angular_velocity(Axis.Z) sonumlemesi (<= 0.22)
+K_GYRO = 0.20            # pyb3 v1.2: 0.15 -> 0.20 (daha cok jiroskop sonumleme, <= 0.22)
 OLU_BANT = 5             # Gurultu olu bandi
 MAX_DUZ_DC = 60.0        # PD duzeltme ust siniri (T modunda asla ters darbe yok!)
 
@@ -57,7 +57,7 @@ HAVA_RAW_ESIK = 3.5
 SAHA_DISI_RAW_ESIK = 3.0
 HAVA_MS = 30
 SAHA_DISI_MS = 45
-KAYIP_DUR_MS = 400        # pyb3 v1.1: 2500 -> 400. En uzun GAP boslugu 60 mm; v1'de robot 81 cm kor gidip sahayi kesti
+KAYIP_DUR_MS = 800        # pyb3 v1.2: 400 -> 800 (cizgi iki ic sensor arasinda ortadayken de hepsi beyaz okunuyor). v1.1: 2500 -> 400. En uzun GAP boslugu 60 mm; v1'de robot 81 cm kor gidip sahayi kesti
 MAX_SURE_MS = 55000
 
 # --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME [v2.5] ---
