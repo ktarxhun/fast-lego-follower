@@ -419,3 +419,21 @@ Video: `~/Masaüstü/6dc61928-...mp4`. Her kare sahaya hizalandı (benzerlik 0,9
   3. Analiz kartı + köşe raporu: 90° köşe süresi ortancası, köşede dış teker hızı, tur süresi, kopma sayısı.
 - **Karar:** 200 mm köşe ortancasını en az %10 kısaltıyorsa ve tur süresi tabandan kısaysa → ayar turu (iç teker gücü, fren süresi) yapmaya değer. Değilse deney kapanır, pist PYB2'ye döner.
 - Not: kalibre simülatör bunun tersini söylüyor (+1,5 sn), ama tutunma modeli bu etkiyi göremiyor. Karar gerçek robotta.
+
+---
+
+## Ek 5: Onaylanan takvim (27 Kasım gece, Kuzey onayladı)
+
+Üç iş paralel; tek darboğaz pist. **Pist önceliği: kuzeyking > geniş izli kopya > PYB2.**
+
+**Cumartesi**
+| Zaman | Pist | Pist dışında |
+|---|---|---|
+| Sabah 1 | kuzeyking: ters yön 3 tur + normal yön 2 tur | Abdullah: kopyayı ~200 mm ize aç, PYB2 dış sensörleri 2 stud dışarı, ölçüler cetvelle |
+| Sabah 2 | Kopya: 143 mm 2 tur (taban), 200 mm 3 tur | Claude: kuzeyking ters yön analizi |
+| Öğleden sonra | PYB2: yön testi, güç %60'tan basamaklar | Claude: kopya sonucu raporu |
+| Akşam | sonuca göre | **kuzeyking dondurulur** |
+
+**Pazar:** sabah en umut veren aday üzerinde çalışma, öğlen sınav (10'ar tur, yönler değişerek), öğleden sonra karar + son sürüm + bilgisayarsız çalıştırma denemesi, akşam şarj ve çanta.
+
+**Kurallar:** cumartesi akşamından sonra kuzeyking'e dokunulmaz. Aday robot ancak 10 turun en az 8'ini iki yönde temiz bitirip kuzeyking'den belirgin hızlıysa yarışmaya girer. Her koşu dolu pil, silinmiş lastik, robot kaldırılarak durdurulur. Her robot için ayrı bağlantı hazır.
