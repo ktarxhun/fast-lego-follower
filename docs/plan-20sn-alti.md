@@ -437,3 +437,27 @@ Video: `~/Masaüstü/6dc61928-...mp4`. Her kare sahaya hizalandı (benzerlik 0,9
 **Pazar:** sabah en umut veren aday üzerinde çalışma, öğlen sınav (10'ar tur, yönler değişerek), öğleden sonra karar + son sürüm + bilgisayarsız çalıştırma denemesi, akşam şarj ve çanta.
 
 **Kurallar:** cumartesi akşamından sonra kuzeyking'e dokunulmaz. Aday robot ancak 10 turun en az 8'ini iki yönde temiz bitirip kuzeyking'den belirgin hızlıysa yarışmaya girer. Her koşu dolu pil, silinmiş lastik, robot kaldırılarak durdurulur. Her robot için ayrı bağlantı hazır.
+
+## Ek 6: PYB2 kodu, 27 Kas gece (Claude Code)
+
+İki dosya yazıldı, ikisi de `pyb2/` altında (kopyası `~/Masaüstü/robotlar/pyb-2/`). Tek ayar dosyanın başındaki `HIZ_KADEME`.
+
+| Dosya | Mantık | Kalibre sim (dolu pil, 150 mm kol, dış ±64, iz 136) |
+|---|---|---|
+| `pyb2/pyb2_pivot.py` | aday_kuzeyking_hiz.py BİREBİR; yalnız donanım (motor A CW / B CCW, sensör C E F D, PYB2 kalibrasyonu, 1,40x dişli, iz 136) ve güç kademesi | 0.70: 22,9 / 22,8 sn, 0.80: 21,5 / 21,4, 0.90: 20,3 / 20,0, 1.00: 19,4 / 19,4 (CCW / CW), hepsi tam tur |
+| `pyb2/pyb2_yay.py` | kuzeyking iskeleti + Kuzey'in pyb2_donus_test.py yay dönüşü (iç teker ileri 28/72, ön hızlanma, fren çıkışı), iki yöne simetrik | Hiçbir kademede tur bitmedi. 110° açı sınırıyla U dönüşünde SAG_ACI; sınır kapalıyken 2-12 m arasında saha dışına çıkıyor |
+
+Aynı simde kuzeyking (143 mm, 1:1) 23,6 sn. Sim gerçek değildir; bunlar yalnız sıralama için.
+
+**Neden yay kopuyor (simde görülen):** 150 mm yay, sahanın R≈112 mm yuvarlak köşelerinden ve iki sağ dönüşün 200 mm arayla geldiği U'dan daha geniş. İlk yuvarlak köşede 106°'ye taşıyor. Hemen gelen ikinci köşede sensörler yeni çizginin dışında kalıyor. İç teker oranını 18/72 ve 8/72'ye indirmek de yetmedi. Yay dönüşünün çalışması için açık döngü (sabit oran) yerine yay boyunca çizgiye bakan bir kontrol gerekiyor. Bu ayrı bir iş.
+
+**Cumartesi PYB2 sırası (öneri):**
+1. Robot elde, tekerler havada: `pyb2_pivot.py` HIZ_KADEME 0.70 ile başlat, iki teker de ileri dönüyor mu bak (A CW / B CCW; ters ise Direction değiştir).
+2. Sensör kalibrasyonu (Abdullah dış sensörleri açtıysa CAL yeniden ölçülür).
+3. Pistte 0.70 CCW 1 tur, CW 1 tur (canlı izleme, KZD dökümü alınır).
+4. Temizse 0.80, 0.90, 1.00. Her kademede iki yön. Kopan ilk kademede dur, log analizi.
+5. Pivot 0.90+ temiz ve kuzeyking'den hızlıysa PYB2 = yarış adayı. Yay sürümü ancak pivot tıkanırsa denenir.
+
+**Gerçekte simden farklı çıkabilecekler:** 1,40x dişli tekerdeki torku %29 düşürür. Pivotta durdurulan iç teker ve frenler zayıflar, kalkış ivmesi düşer. Sim bunu tam modellemiyor. Efektif iz 120 ise dönüşler simdekinden hızlı, ama savrulma riski de artar.
+
+Sim tarama: `PYB2_KOD=pyb2/pyb2_pivot.py python scripts/pyb2_sim_tara.py 0.7 0.8 0.9 1.0` (scripts/pybricks_sim_kalibre.py ile).
