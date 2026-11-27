@@ -338,3 +338,47 @@ Tozlu zeminde (280 °/s) sonuç aynı yönde.
 Neden: iz büyüdükçe aynı teker hız farkı robotu daha yavaş döndürüyor (dönüş hızı = hız farkı / iz). En iyimser varsayımda bile patinaj kazancı bu kaybı ancak eşitliyor. Yuvarlak köşelerde iç teker durduğu için kayıp tamamen kalıyor.
 **Uyarılar:** kod 143 mm'ye göre ayarlı (geniş izde ayarsız). Simülatörün lastik modeli basit. Gerçek fizik farklı olabilir.
 **Karar önerisi:** kuzeyking kopyasında iz açma deneyine pist zamanı harcanmasın. Denenecekse yalnızca 160 mm ve 3 tur.
+
+---
+
+## Ek 2: simülatör gerçek loga göre düzeltildi (27 Kasım gece) — ÖNCEKİ RAKAMLARI GÜNCELLER
+
+Kuzey'in itirazı ("virajlarda yavaşlama çok iyimser"): **doğru çıktı.**
+Rekor koşusu (`2026-11-27-kuzeyking-hiz-ccw-kosu2-dolu`, 23,80 sn) aynı kodla simülasyonda tekrarlandı, iki taraf aynı analiz aracından geçirilip 33 bölüm tek tek karşılaştırıldı.
+
+**Bulunanlar:**
+- Eski simülatör (Antigravity ayarı): 21,88 sn, yani **2 sn (%9) iyimser**. 33 bölümün 28'inde gerçek robot daha yavaş.
+- Gerçek robotun tekerleri bir turda **14,67 m** dönüyor, simülasyondakiler 12,95 m. Robot aynı yolu gidiyor; demek ki teker zeminde **%13 fazla** dönüyor.
+- Fazla dönüşün büyük kısmı (1,5 m) köşe sonrası hızlanmalarda ve düzlüklerde. Sebep: tekerin etkin çapı küçük (lastik ezilmesi) ve/veya hızlanırken patinaj.
+- **Sonuç: enkoderden okunan "830 mm/s" düzlük hızının gerçek karşılığı ~760 mm/s.**
+- Köşede en düşük hız gerçekte 343 mm/s, simülasyonda 400 mm/s.
+
+**Kalibre simülatör** (`scripts/pybricks_sim_kalibre.py`, orijinaline dokunulmadı): tepe hız × 0,91, dönüş tutunması 280°/s, ileri tutunma sınırı 2500 mm/s².
+Rekor koşusunu **23,47-23,63 sn** veriyor (gerçek 23,80); bölüm başına ortalama hata 13-17 ms.
+
+**Tur modeli de düzeltildi:** tepe hız 0,76 m/s; kuzeyking'in gerçek dönüş biçimi (iç teker duruyor = tekerin etrafında, R = iz/2 yayı). Model 23,33 sn, gerçek 23,80 (fark %2).
+
+### Düzeltilmiş tahminler (bölüm 2'deki tabloların yerine geçer)
+
+| Yapı | Model | kuzeyking kontrol kalitesiyle |
+|---|---|---|
+| kuzeyking (1:1, iç teker duran dönüş) | 23,33 | 23,8 (gerçek) |
+| 1:1, 150 mm yay | 22,33 | ~22,8 |
+| 1,20x, 150 mm yay | 18,87 | ~19,3 |
+| 1,29x, 150 mm yay | 17,69 | ~18,0 |
+| **1,40x, 150 mm yay (PYB2)** | **16,46** | **~16,8** (dişli kontrolü zorlaştırırsa 18-20) |
+
+**Değişen ve değişmeyen:**
+- Dişlisiz robotun gerçekçi sınırı ~22,5-23 sn. 20'nin altına dişlisiz inilmez (öncekinden daha kesin).
+- Yay yarıçapının kendi katkısı küçük (~1 sn). **20'nin altının asıl anahtarı dişli** (1,2x ile 1,4x arası). Yay tarzı, dişliyle gelen hızı köşelerde kaybetmemek için gerekli.
+- 1,4x'te köşede yanal ivme ~3,6 m/s², tutunma sınırının altında.
+
+### kuzeyking teker aralığı, kalibre simülatörle (tozlu zemin, saniye CCW/CW)
+
+| İç teker | Varsayım | 143 | 160 | 180 | 200 |
+|---|---|---|---|---|---|
+| -30% (şimdiki) | p=0,5 | **23,52 / 23,58** | 24,00 / 24,09 | 25,10 / 25,37 | 26,38 / 26,38 |
+| -80% (tam pivot) | p=0,5 | 23,93 / 24,12 | 24,22 / 24,16 | KOPTU / 24,69 | 25,43 / 25,53 |
+| -60% | p=1 (iyimser) | KOPTU / 23,70 | 23,75 / 23,78 | 24,45 / 24,29 | 25,56 / KOPTU |
+
+Kalibre simülatörde geniş izin kaybı daha da büyük (+0,3 ile +3 sn). 143 mm en hızlısı. (`scripts/iz_tarama_kalibre.py`)
