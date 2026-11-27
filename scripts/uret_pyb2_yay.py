@@ -16,7 +16,8 @@ BASLIK = '''# PYB-2 "Yay Roketi" tam tur kodu v1 (27 Kas 2026 gece, Claude Code)
 # Donanim: sol motor A (CW), sag motor B (CCW), 1,40x disli (28T -> 20T, teker yonu terslenir).
 # Sensorler soldan saga: C (L2), E (L1), F (R1), D (R2). Kol ~150 mm, ic +-16, dis +-64 mm (Abdullah 2 stud acacak).
 # Rota hafizasi YOK. Iki yonde (CCW / CW) simetrik.
-# GERCEK ROBOTTA DENENMEDI. Ilk kosu HIZ_KADEME = 0.60 ile, robot elde yon testi yapildiktan sonra.
+# Kose mantigi gercek pistte tek kosede denendi (donus testi v3, Kuzey: cok iyi). TAM TUR GERCEKTE DENENMEDI.
+# Ilk tam tur HIZ_KADEME = 0.56 (donus testinin hizi) ile.
 
 '''
 
@@ -31,12 +32,12 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ KADEMESI: TEK AYAR. 0.60 ile basla, iki yonde temizse 0.70 / 0.80 / 0.90 / 1.00 ---
+# --- HIZ KADEMESI: TEK AYAR. 0.56 ile basla (donus testinin hizi), iki yonde temizse 0.65 / 0.75 / 0.85 / 1.00 ---
 # 1,40x dislide %60 guc ~ kuzeyking'in %84'u hizinda gider.
-HIZ_KADEME = 0.60
-REF_PIL_MV = 8000.0      # pil telafisi: bu voltajda olcek 1.0 (dolu pilde guc biraz kisilir)
-PIL_OLCEK_MIN = 0.90
-PIL_OLCEK_MAX = 1.12
+HIZ_KADEME = 0.56        # 0.56 = pyb2_donus_test.py v3 ile BIREBIR ayni hiz (DUZ 56, IC 28, DIS 72)
+REF_PIL_MV = 7200.0      # pil telafisi: donus testiyle ayni (7200 mV'ta olcek 1.0)
+PIL_OLCEK_MIN = 0.78
+PIL_OLCEK_MAX = 1.18
 
 # --- DUZLUK ---
 DUZ_MAX_DC = 100.0 * HIZ_KADEME
