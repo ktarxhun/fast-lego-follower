@@ -382,3 +382,17 @@ Rekor koşusunu **23,47-23,63 sn** veriyor (gerçek 23,80); bölüm başına ort
 | -60% | p=1 (iyimser) | KOPTU / 23,70 | 23,75 / 23,78 | 24,45 / 24,29 | 25,56 / KOPTU |
 
 Kalibre simülatörde geniş izin kaybı daha da büyük (+0,3 ile +3 sn). 143 mm en hızlısı. (`scripts/iz_tarama_kalibre.py`)
+
+---
+
+## Ek 3: Kazak robotu yeniden ölçüldü (27 Kasım gece)
+
+Video: `~/Masaüstü/6dc61928-...mp4`. Her kare sahaya hizalandı (benzerlik 0,90-0,95). Araçlar: `line-follower-4sensor/scripts/video_olcum/`, teker ölçümü `scripts/rakip_teker_olc.py`.
+
+- **Teker aralığı: ~202 mm** (491 karede iki teker birlikte görüldü, çeyrekler arası 199-207 mm). Bizimkinin 1,4 katı; Kuzey'in gözlemi doğru.
+- **Dönüş biçimi: iç teker DURUYOR**, gövde onun etrafında dönüyor (1,585-1,718 sn arası yakın teker birkaç mm içinde sabit). kuzeyking ile aynı. Önceki "tam yerinde, iç teker geri" yorumu YANLIŞTI.
+- **90° köşe süresi, aynı yöntemle:** Kazak 0,52 sn ortanca (178°/s), kuzeyking 0,53 sn (171°/s). Köşede eşitler. Önceki "0,17-0,25 sn" ölçümü yanlıştı; teker aralığı 202 mm iken fiziksel olarak da mümkün değil (dış teker ~1,5 m/s gerekir).
+- **Ortalama hız (video zamanı): 543 mm/s, 12,6 m / 23,2 sn.** Bu hızla bir tur ~26 sn eder.
+- Kapı (başlangıç/bitiş) ile video başı arasında rotada ~1,13 m var. Robot kapıdan videonun 22,45. sn'sinde geçiyor. Tahmini ham tur **~24,5-25,5 sn** (video gerçek zamanlıysa).
+- **Tabela 21,55 gösteriyor.** Şartname 5.8 ve 5.9: kusursuz tura 5 sn bonus, ve bonus tabeladaki süreye yansıtılıyor. Yani 21,55 büyük ihtimalle **bonuslu puan**, ham süre ~25-26,5 sn. (Diğer ihtimal video ~%15 yavaş oynuyor; ama 59,94 fps normal video, ağır çekim belirtisi yok.)
+- **Sonuç:** kuzeyking'in ham 23,8 sn'si büyük ihtimalle Kazak robotundan **hızlı**. Kusursuz turla puanı ~18,8 sn. Bonus kuralı doğrulanmalı (Kuzey'e soruldu).
