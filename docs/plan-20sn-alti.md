@@ -461,3 +461,19 @@ Aynı simde kuzeyking (143 mm, 1:1) 23,6 sn. Sim gerçek değildir; bunlar yaln�
 **Gerçekte simden farklı çıkabilecekler:** 1,40x dişli tekerdeki torku %29 düşürür. Pivotta durdurulan iç teker ve frenler zayıflar, kalkış ivmesi düşer. Sim bunu tam modellemiyor. Efektif iz 120 ise dönüşler simdekinden hızlı, ama savrulma riski de artar.
 
 Sim tarama: `PYB2_KOD=pyb2/pyb2_pivot.py python scripts/pyb2_sim_tara.py 0.7 0.8 0.9 1.0` (scripts/pybricks_sim_kalibre.py ile).
+
+## Ek 7: Yayı köşelere uydurma denemesi, 27 Kas gece (Claude Code)
+
+Kuzey'in isteği: iç/dış teker oranını köşelere uygun ayarla. Sonuç dosyası `pyb2/pyb2_yay_v2.py` (yama: `scripts/yama_yay2.py`).
+
+**Geometri:** dış sensör yeni çizgiyi gördüğünde aks köşeye ~140-170 mm uzakta (kol 150 mm). 90° köşede aksın yeni çizgiye oturması için yay yarıçapı bu mesafe kadar olmalı. Bu sharp (90S) ve yuvarlak (R90C, R≈116) köşede aynı çıkıyor. Oran = (R − iz/2) / (R + iz/2); R 140, iz 136 için 0,35. Kuzey'in 28/72 = 0,39 oranı zaten buna çok yakın.
+
+**Asıl sorun oran değildi:**
+1. Motor gecikmesi: iç teker hedef hıza ~200 ms'de iniyor. Bu sürede robot ~120 mm dönmeden gidiyor, yay fiilen ~220 mm oluyor ve çizgiyi 68 mm aşıyor. Çözüm: girişte iç tekere kısa ters güç darbesi (-70, hedef hıza inene kadar) ve yay boyunca iç teker hızını ölçüp oranı kapalı döngüyle tutmak. Bundan sonra ilk köşe 106° yerine 79°'de temiz bitti.
+2. Çizgi iki iç sensörün arasında kalıyor (sensörler ±16 mm, çizgi 18 mm). Robot 90°'de çizginin tam üstünde ama hiçbir sensör siyah görmüyor, kod dönmeye devam ediyor. Çözüm: ön hızlanmadan sonra dış sensör tekrar beyaza dönerse çık.
+3. Hız artınca (0.80) yay tutunma sınırını aşıyor ve genişliyor, robot çizgiye 38 mm uzakta, iç ve dış sensörün arasındaki 48 mm boşlukta kalıyor. Düzlük PD'si çizgiyi göremiyor.
+4. Art arda köşeler (U dönüşü, 64-92 mm arayla) ve sensörün 150 mm önde olması: dönüş biterken sonraki köşe çoktan sensörün altında.
+
+**Sonuç:** v2 ilk birkaç köşeyi v1'den çok daha temiz alıyor ama hiçbir ayarda (R 120 / 140 / 160, kademe 0.60-1.00, iki yön) turu bitirmedi. Pivot sürümü aynı simde her kademede iki yönde bitiriyor. Videolar: `~/Masaüstü/robotlar/pyb-2/pyb2_sim_ccw.mp4` ve `pyb2_sim_cw.mp4` (`scripts/pyb2_video.py`).
+
+**Yay için gerçek çözüm (yarış sonrası iş):** sensör düzeni. İç sensörler ±16 yerine ±10-12 (çizgi her zaman bir sensörün altında), dış sensörlerle arası daha dar ya da 5-6 sensörlü bar. Açık döngü yay yerine yay boyunca çizgiye kilitli kontrol.

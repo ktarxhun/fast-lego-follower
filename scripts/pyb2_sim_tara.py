@@ -33,4 +33,9 @@ if __name__ == '__main__':
         for yon in ('ccw', 'cw'):
             t, dur, olay = kos(kd, yon)
             ozet = {k: v for k, v in olay.items() if k.endswith(('_ACI', '_GERI', 'K_IPTAL')) or k.startswith('DUR')}
+            son = [l for l in dur if 'DUR' in l]
+            yaw_son = int(son[0].split()[-1]) if son else 0
+            yol_son = int(son[0].split()[-2]) if son else 0
+            if t and not (900 <= abs(yaw_son) <= 1400 and yol_son < 14500):
+                t = None; dur = ['GECERSIZ (yol disi, aci %d yol %d)' % (yaw_son, yol_son)]
             print(f'kademe {kd:.2f} {yon}: {"%.2f sn" % t if t else "KOPTU"}  SOL_BIT {olay.get("SOL_BIT",0)} SAG_BIT {olay.get("SAG_BIT",0)} {ozet} {dur[:1]}', flush=True)
