@@ -51,8 +51,13 @@ class PybricksSimWorld:
                  ic_y=12.0, dis_y=36.0, sensor_r=4.5, stop_after_lap_mm=450.0,
                  log_buf=None, iz_mm=IZ_MM, vmax_ref_deg=1095.0,
                  port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E",
-                 disli_oran=1.0, beyaz_oran=0.90):
+                 disli_oran=1.0, beyaz_oran=0.90, olu_dc=0.0, don_verim=0.90):
         self.img = img
+        # PYB2 (Claude Code, 27 Kas): gercek donus logunda motor hizi v = a*(dc - ~9.6) (surtunme olu bolgesi)
+        # ve yaw hizi teker kinematigine ~1.0 oraninda uyuyor; kuzeyking kalibrasyonu (olu bolge yok, 0.90 verim,
+        # 280 tavan) PYB2 yayini ~%45 genis cizdiriyordu.
+        self.olu_dc = float(olu_dc)
+        self.don_verim = float(don_verim)
         self.sol_port = sol_port
         self.cal_min = tuple(cal_min)
         self.cal_max = tuple(cal_max)
@@ -126,12 +131,16 @@ class PybricksSimWorld:
             mode = self.cmd_mode[i]
             vi = self.v[i]
             if mode == "dc":
-                vt = (self.cmd_dc[i] / 100.0) * self.v_max_deg
+                if self.olu_dc > 0.0:
+                    mag = max(0.0, abs(self.cmd_dc[i]) - self.olu_dc) / (100.0 - self.olu_dc)
+                    vt = math.copysign(mag * self.v_max_deg, self.cmd_dc[i])
+                else:
+                    vt = (self.cmd_dc[i] / 100.0) * self.v_max_deg
                 if vi * vt < 0 or abs(vt) < abs(vi):
                     tau = 0.088
                 else:
                     tau = 0.115
-                if abs(self.cmd_dc[i]) < 8.0:
+                if self.olu_dc <= 0.0 and abs(self.cmd_dc[i]) < 8.0:
                     vt = 0.0
                     tau = 0.092
             elif mode == "brake":
@@ -172,7 +181,7 @@ class PybricksSimWorld:
             om_target_deg = 0.0
             slip_excess = 0.0
         else:
-            eff_om = 0.90 * abs_om
+            eff_om = self.don_verim * abs_om
             cap = self.grip_omega
             om_mag = cap * math.tanh(eff_om / cap)
             om_target_deg = math.copysign(om_mag, om_enc_deg)
@@ -417,7 +426,7 @@ def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0
             sensor_ileri=85.0, max_sure_ms=42000, log_out=None,
             iz_mm=IZ_MM, dis_one=8.0, ic_y=12.0, dis_y=36.0, vmax_ref_deg=1095.0,
             port_sira="CABD", cal_min=CAL_MIN, cal_max=CAL_MAX, sol_port="E",
-            disli_oran=1.0, sensor_r=4.5, beyaz_oran=0.90):
+            disli_oran=1.0, sensor_r=4.5, beyaz_oran=0.90, olu_dc=0.0, don_verim=0.90):
     img, x0, y0, h0 = start_pose(yon=yon, bas_mm=bas_mm, sensor_ileri=sensor_ileri)
     buf = io.StringIO()
     world = PybricksSimWorld(
@@ -425,7 +434,7 @@ def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0
         sensor_ileri=sensor_ileri, max_sure_ms=max_sure_ms, log_buf=buf,
         iz_mm=iz_mm, dis_one=dis_one, ic_y=ic_y, dis_y=dis_y, vmax_ref_deg=vmax_ref_deg,
         port_sira=port_sira, cal_min=cal_min, cal_max=cal_max, sol_port=sol_port,
-        disli_oran=disli_oran, sensor_r=sensor_r, beyaz_oran=beyaz_oran
+        disli_oran=disli_oran, sensor_r=sensor_r, beyaz_oran=beyaz_oran, olu_dc=olu_dc, don_verim=don_verim
     )
     mods = make_pybricks_modules(world)
     saved_mods = {k: sys.modules.get(k) for k in mods}

@@ -4,14 +4,23 @@ os.chdir('/home/kuzey/Projeler/fast-lego-follower')
 from pybricks_sim_kalibre import run_sim
 SCR = tempfile.gettempdir()
 KAYNAK = open(os.environ.get('PYB2_KOD', '/home/kuzey/Masaüstü/robotlar/pyb-2/pyb2_yay.py')).read()
-def kos(kademe, yon, dis_y=64.0, iz=136.0, grip=280.0, fren=None, log=False):
+# PYB2 modeli (gercek donus loguna kalibre): olu bolge 9.6 PWM, donus verimi 1.0, 953 derece/sn @ %100 / 8050 mV.
+# ESKI_SIM=1 ile kuzeyking kalibrasyonu (PYB2 yayini ~%45 genis cizer).
+if os.environ.get('ESKI_SIM'):
+    VMAX, OLU, VERIM, GRIP = 1095.0 * 0.91, 0.0, 0.90, 280.0
+else:
+    VMAX, OLU, VERIM, GRIP = 953.0, 9.6, 1.0, 600.0
+DIS_Y = float(os.environ.get('DIS_Y', '48'))
+def kos(kademe, yon, dis_y=None, iz=136.0, grip=None, fren=None, log=False):
+    dis_y = DIS_Y if dis_y is None else dis_y
+    grip = GRIP if grip is None else grip
     s = re.sub(r'^HIZ_KADEME = [0-9.]+', 'HIZ_KADEME = %.2f' % kademe, KAYNAK, flags=re.M)
     if fren is not None:
         s = re.sub(r'^YAY_FREN_MS = [0-9]+', 'YAY_FREN_MS = %d' % fren, s, flags=re.M)
     f = tempfile.NamedTemporaryFile('w', suffix='.py', delete=False, dir=SCR); f.write(s); f.close()
     try:
         txt, w = run_sim(f.name, yon=yon, pil_mv=8100, grip_omega=grip, sensor_ileri=150.0, dis_one=0.0,
-                         ic_y=16.0, dis_y=dis_y, iz_mm=iz, vmax_ref_deg=1095.0*0.91,
+                         ic_y=16.0, dis_y=dis_y, iz_mm=iz, vmax_ref_deg=VMAX, olu_dc=OLU, don_verim=VERIM,
                          port_sira='CEFD', cal_min=(12.2,12.7,12.8,11.9), cal_max=(99.8,)*4, sol_port='A',
                          disli_oran=1.4, max_sure_ms=45000)
     finally:

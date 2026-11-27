@@ -479,3 +479,18 @@ Kuzey'in isteği: iç/dış teker oranını köşelere uygun ayarla. Sonuç dosy
 **Yay için gerçek çözüm (yarış sonrası iş):** sensör düzeni. İç sensörler ±16 yerine ±10-12 (çizgi her zaman bir sensörün altında), dış sensörlerle arası daha dar ya da 5-6 sensörlü bar. Açık döngü yay yerine yay boyunca çizgiye kilitli kontrol.
 
 **Ek 7 düzeltmesi (aynı gece):** Kuzey'e göre `pyb2_donus_test.py` v3 gerçek pistte çok iyi döndü. Aynı kodu simde aynı hız ve pille koştum: sim 110-112°'ye taşıdığını söylüyor (gerçek v2 bile 96° çıkış / 101,8° pik yapmıştı). Yani sim PYB2'nin yayında gerçekten kötümser, simdeki "yay turu bitirmedi" sonucu zayıf bir kanıt. Ayrıca gerçek PYB2 motoru %53 PWM'de ~390 derece/sn dönüyor; sim kabaca %25 daha hızlı varsayıyor (dişli sürtünmesi). Karar: `pyb2/pyb2_yay.py` (dönüş testinin köşe mantığı birebir) HIZ_KADEME 0.56 ve REF_PIL 7200 ile dönüş testinin hızına eşitlendi. Cumartesi ilk tam tur denemesi bu dosyayla, bu hızla.
+
+## Ek 8: Sim neden dönüş testini kötü gösteriyordu, 27 Kas gece (Claude Code)
+
+**Sebep:** Sim kuzeyking'e kalibreydi, PYB2'ye iki yerde uymuyordu:
+1. Motor ölü bölgesi: gerçek PYB2 logunda hız ≈ 9,9 × (PWM − 9,6) derece/sn (dişli sürtünmesi). Sim ölü bölge bilmiyordu, iç tekeri (%28) ~250 yerine gerçekteki ~150-170 derece/sn yerine hızlı döndürüyordu.
+2. Dönüş verimi: kuzeyking pivotta kaydığı için sim yaw'ı %90'a kırpıp 280 derece/sn'de doyuruyordu. PYB2 yayda kaymıyor (gerçek logda yaw ≈ teker kinematiği, iz 136).
+Sonuç: sim PYB2 yayını ~%45 geniş çiziyordu. `scripts/pybricks_sim_kalibre.py`'e `olu_dc`, `don_verim` eklendi; `scripts/pyb2_sim_tara.py` artık PYB2 modelini kullanıyor (olu 9,6, verim 1,0, 953 derece/sn, tavan 600; `ESKI_SIM=1` eskisi).
+Doğrulama (dönüş testi, aynı pil): yeni sim pre-flare 73° (gerçek 68°), çıkış 87° (gerçek ~85°), düzlük 400 derece/sn (gerçek 390). Eski sim 100° / 112°.
+
+**Düzeltilmiş simde bulunan gerçek sorun: pre-flare U dönüşünde yanlış tetikleniyor.** Tek köşede dış sensör çıkış çizgisini ~70°'de görür. U'da (iki aynı yön köşe 64-116 mm arayla) ~35°'de ikinci köşenin çizgisini görür, yay ~260 mm'ye açılır, robot U'nun 200 mm dışına savrulur. `pyb2_yay.py`'de PRE_MIN_ACI = 999 (kapalı).
+
+**Düzeltilmiş sim sonuçları (dış ±48):**
+- `pyb2_yay.py` pre-flare kapalı: 0.56 → 31,6 sn CCW, 31,6 sn CW, ikisi de geçerli tam tur. 0.75 → kopuyor (köşeden 10-15° yamuk çıkıp kavşağı köşe sanıyor, karede tur atıyor).
+- `pyb2_pivot.py`: 0.70 → 22,5 / 23,1 sn; 1.00 → 18,1 CCW, CW kopuyor. Yeni sim pivottaki kaymayı modellemiyor, pivot için iyimser olabilir.
+- Video: `~/Masaüstü/robotlar/pyb-2/pyb2_preflare_ccw.mp4`.

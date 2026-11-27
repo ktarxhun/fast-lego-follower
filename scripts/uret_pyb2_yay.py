@@ -79,7 +79,8 @@ YAY_DIS_DC = min(100.0, 72.0 * HIZ_KADEME / 0.56)
 YAY_IC_DC = YAY_DIS_DC * (28.0 / 72.0)
 PRE_DIS_DC = YAY_DIS_DC * (64.0 / 72.0)    # on-hizlanma: dis teker hafif yumusar
 PRE_IC_DC = YAY_DIS_DC * (46.0 / 72.0)     # on-hizlanma: ic teker duz hiza yaklasir
-PRE_MIN_ACI = 35.0       # en az bu kadar dondukten sonra
+PRE_MIN_ACI = 999.0      # KAPALI. Donus testinde 35 idi; U donusunde dis sensor 2. kosenin cizgisini ~35 derecede gorup yayi
+                         # acıyor ve robot U'nun 200 mm disina savruluyor (PYB2'ye kalibre simde). Tek kosede acmak icin 35.0
 PRE_DIS_ESIK = 55        # ayni taraf dis sensor cikis cizgisini gorunce on-hizlanma
 YAY_FREN_MS = 0          # giris freni (ms). 0 = yok (donus testinde yoktu). Hiz kademesi >= 0.85'te 25-35 denenir
 YAY_FREN_DC = -40.0
