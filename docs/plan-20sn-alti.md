@@ -398,3 +398,24 @@ Video: `~/Masaüstü/6dc61928-...mp4`. Her kare sahaya hizalandı (benzerlik 0,9
 - **Sonuç:** kuzeyking'in ham 23,8 sn'si büyük ihtimalle Kazak robotundan **hızlı**. Kusursuz turla puanı ~18,8 sn. Bonus kuralı doğrulanmalı (Kuzey'e soruldu).
 - **[Güncelleme, Kuzey]: tabela bonusu düşülmüş süreyi GÖSTERMİYORDU; 21,55 ham süre.** Öyleyse video gerçek zamandan ~%16 yavaş oynuyor (önceki raporda da aynı %15'lik uyumsuzluk vardı). Düzeltilmiş rakip değerleri: düzlük ~930-1080 mm/s, 90° köşe ~0,45 sn (~206°/s), ortalama ~630 mm/s.
 - Bu durumda Kazak robotu köşede kuzeyking'den ~%15 hızlı. Dış tekeri dönüşte ~0,73 m/s'de (206°/s × 0,202 m); kuzeyking'inki ~0,43 m/s (171°/s × 0,143 m). Yani **kuzeyking'in dönüşü teker hızıyla değil, patinaj ve savrulma kontrolüyle sınırlı.** Geniş izin bunu çözme ihtimali var. Simülatörün tutunma modeli bunu yakalayamıyor (dönüş hızına sabit tavan koyuyor). **Teker aralığı sorusu ancak gerçek robotta cevaplanır:** kopya robotta tek değişiklikle (iz ~200 mm, kodda IZ_MM) 3 tur, köşe süreleri karşılaştırılır.
+
+---
+
+## Ek 4: Kuzey kararı (27 Kasım gece): iki paralel deney
+
+**Pist sırası (cumartesi):** 1) kuzeyking ters yön 3 tur (güvence) → 2) PYB2 → 3) geniş izli kopya. Pist boşken sıradakine geçilir.
+
+### Deney A: PYB2 (dişli + yay, 20 altı hedefi)
+- Donanım: dış sensörler ±48 → **±64 mm** (2 stud dışarı). Kol, iz, dişli aynı. Ölçüler cetvelle yazılır.
+- Kod: kuzeyking iskeleti + PYB2 yay dönüşü (bölüm 5). Güç tavanı %60'tan başlar, %70 / %80 / %90 / %100; her basamakta iki yönde 2'şer tur.
+
+### Deney B: geniş izli kuzeyking kopyası (Kuzey'in hipotezi)
+- Hipotez: geniş iz dönüşte patinajı ve savrulmayı azaltır; dış teker köşede tam hıza yaklaşır (Kazak: ~0,73 m/s, kuzeyking ~0,43 m/s).
+- **Tek değişiklik:** teker aralığı ~143 → **~200 mm** (Kazak gibi). Sensör kolu, bar, teker, ağırlık aynı kalmalı.
+- **Kod:** `aday_kuzeyking_hiz.py` kopyası, yalnızca `IZ_MM = 200` (ölçülen değer). Başka ayar yok.
+- **Ölçüm:**
+  1. Önce kopya robot **143 mm ile** 2 tur (kopyanın kendisi kuzeyking kadar iyi mi? Taban.)
+  2. Sonra **200 mm ile** 3 tur, iki yönde.
+  3. Analiz kartı + köşe raporu: 90° köşe süresi ortancası, köşede dış teker hızı, tur süresi, kopma sayısı.
+- **Karar:** 200 mm köşe ortancasını en az %10 kısaltıyorsa ve tur süresi tabandan kısaysa → ayar turu (iç teker gücü, fren süresi) yapmaya değer. Değilse deney kapanır, pist PYB2'ye döner.
+- Not: kalibre simülatör bunun tersini söylüyor (+1,5 sn), ama tutunma modeli bu etkiyi göremiyor. Karar gerçek robotta.
