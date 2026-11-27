@@ -1,0 +1,316 @@
+# 20 Saniye Altı Planı (27 Kasım 2026, Claude Code)
+
+Amaç: Fibonacci LLF pistinde (14,096 m) **ham tur süresi 20 saniyenin altı**, kusursuz (0 ceza).
+Süre: cumartesi + pazar, pazartesi sabah yola çıkış.
+Bu belge plan ve mantık taslağıdır; gerçek kod içermez.
+
+---
+
+## 1. Kısa sonuç
+
+- **20 saniyenin altı ancak iki şey birlikte olursa mümkün: dişli (1,29x ile 1,4x arası) VE yay tarzı köşe dönüşü.**
+  - Dişlisiz (kuzeyking): ideal hesapta bile ~20,3-20,6 sn. Gerçekte 23,5 sn yapıyoruz.
+  - Dişli + fren ve yerinde dönüş (pivot, Kazak tarzı): ideal hesapta ~22,5 sn. Dişli tek başına yetmiyor.
+  - Dişli + yay tarzı: ideal hesapta ~15-16 sn. Gerçekçi beklenti **~18-19 sn**.
+- **Teker aralığını açmak yay tarzında zararlı** (~1,5 sn yavaşlatıyor). Mevcut aralıkta kalın, hatta biraz dar daha iyi.
+- **Sensör kolunu uzatmak az ama gerçek fayda sağlıyor.** Asıl katkısı geometri değil, fren için zaman ve mesafe kazandırması. 150 mm yeterli.
+- **Sensör barı genişlemeli:** dış sensörler ±48'den ±56 mm'ye.
+- **Ana robot olarak PYB2 doğru seçim** (uzun kol, 1,4x dişli, ağırlık arkada, arka bilye). Senin kusursuz çalışan yumuşak 90 derece dönüş testin bu planın çekirdeği.
+- **kuzeyking'e dokunulmuyor.** Yarışmada güvence o.
+
+**Unutulmaması gereken (Şartname 5.8):** kusursuz tur **5 saniye bonus** alıyor. kuzeyking'in 23,5 sn'lik kusursuz turu puan olarak **~18,5 sn** ediyor. Hataya mal olan her hızlanma denemesi 10 saniyelik fark yaratır: bonus kaybı + 5 sn ceza. Güvenilirlik hızdan değerli.
+
+---
+
+## 2. Fizik bütçesi: hangi fikir ne kazandırır
+
+### 2.1 Model
+
+Pistin gerçek eleman listesi kullanıldı (`saha_olcu.json`: 34 eleman; 13 keskin 90°, 2 adet 45°, 2 adet 60°, 12 yuvarlak R≈112 mm köşe, 4 kavşak, 1 GAP; düzlük uzunlukları 64-1072 mm).
+Her noktada hız şunlarla sınırlı:
+- Tepe hız: dolu pil ve 1:1'de 0,84 m/s (sahada ölçülen 826-844 mm/s), dişliyle k katı.
+- Köşede dış teker sınırı: robot merkezinin hızı = tepe hız / (1 + iz / (2 × yay yarıçapı)).
+- Tutunma: merkez hızı ≤ √(μ·g·R), μ = 0,6 (0,4 ve 0,9 da denendi).
+- Hızlanma ~4 m/s² / k, fren ~6 m/s² / k.
+
+Keskin köşede yay yarıçapı sensör kolu uzunluğu kadar; komşu düzlükler kısaysa daha küçük.
+Model **sıralama aracıdır, süre tahmini değildir.** kuzeyking ile kalibre edildi: model 20,6 sn, gerçek 23,8 sn, yani gerçek ≈ model × 1,15.
+
+### 2.2 Sonuçlar (ideal kontrol, saniye)
+
+| Dişli | Kol | İz 120 | İz 136 | İz 143 | İz 200 |
+|---|---|---|---|---|---|
+| 1:1 | 130 | 19,9 | 20,4 | 20,6 | 22,3 |
+| 1:1 | 150 | 19,8 | 20,3 | 20,5 | 22,2 |
+| 1,20x | 150 | 16,8 | 17,2 | 17,4 | 18,9 |
+| 1,29x | 150 | 15,7 | 16,1 | 16,3 | 17,8 |
+| 1,40x | 150 | 14,6 | 15,0 | 15,2 | 16,6 |
+| 1,40x | 180 | 14,5 | 14,9 | 15,1 | 16,5 |
+
+Pivot tarzı (keskin köşede fren + yerinde dönüş):
+
+| Dişli | İz | Pivot hızı | Tur |
+|---|---|---|---|
+| 1:1 | 143 | 286°/s | 26,9 |
+| 1:1 | 143 | 401°/s | 25,5 |
+| 1,40x | 143 | 401°/s | 22,5 |
+| 1,40x | 200 | 516°/s | 22,4 |
+
+Gerçekçi beklenti (× 1,15-1,25 kontrol kaybı):
+
+| Yapı | Gerçekçi |
+|---|---|
+| kuzeyking (1:1) | 23-24 sn (zaten bu) |
+| 1,20x + yay | 19,8-21,5 sn |
+| 1,29x + yay | 18,6-20,2 sn |
+| **1,40x + yay** | **17,3-18,8 sn** |
+
+### 2.3 Fikir fikir değerlendirme
+
+**Dişli (en büyük kazanç).** 1,4x tepe hızı ~1,18 m/s'ye çıkarıyor. Yay tarzında köşe hızı da aynı oranda artıyor, çünkü sınır dış teker hızı.
+Bedeli:
+- Hızlanma ve fren 1,4 kat zayıf; köşe çıkışında savrulma artar (pyb-3'te +20..31° görüldü).
+- 1,4x'te köşe hızı tutunma sınırına yaklaşıyor. 150 mm yayda yanal ivme ~4,4 m/s², μ en az ~0,45 olmalı. **Lastik temizliği 1,4x'te kritik.** μ = 0,4'te model 1,4x'i ~0,8 sn yavaşlatıyor; 1,29x'i neredeyse hiç etkilemiyor.
+- Not: dişli yalnızca tavanı belirliyor. 1,4x robot %72 güçte kuzeyking hızında gider. Başta güç düşük tutulup kademeli artırılabilir.
+
+**Yay tarzı dönüş (zorunlu).** Pivotta robot her keskin köşede ~0,15 m/s'ye kadar duruyor. 17 köşe × ~0,4 sn kayıp, hiçbir dişli bunu kurtarmıyor.
+Yayda robot köşeyi ~0,8 m/s ile alıyor. 150 mm yarıçaplı yayda iç tekerin hızı dış tekerin **~%38'i**. Yuvarlak köşede (R≈112) **~%24'ü**. İç teker ileri dönüyor, durmuyor, geri gitmiyor. Senin "iç tekeri azıcık hareket ettirerek yumuşak dönüş" fikrin tam olarak bu.
+
+**Sensör kolu uzunluğu.**
+- Geometri kazancı küçük (130 → 180 mm: ~0,2 sn).
+- **Asıl katkısı fren mesafesi.** Robot köşeyi kol uzunluğu kadar önceden görüyor. 1,4x'te 1,18 m/s'den 0,81 m/s'ye inmek için ~85 mm fren + ~25 mm tepki gerekiyor. 150 mm kol bunu karşılıyor, 130 mm sınırda.
+- Daha uzunu (180+): art arda köşelerde (aralarında 64-120 mm olan yerler var) sensörler bir sonraki köşeyi aks bir öncekini bitirmeden görüyor ve kod karmaşıklaşıyor. Antigravity'nin simülatöründe uzun kol GAP'ı da bozmuş.
+- **Öneri: 150 mm'de kalın.**
+
+**Teker aralığı (iz).** Yay tarzında **zararlı.** Aynı yarıçapı dönerken dış teker daha hızlı dönmek zorunda kalıyor: 136 → 200 mm, ~1,5 sn kayıp. Geniş iz yalnızca pivot tarzında (Kazak robotu) işe yarıyor, çünkü orada sınır patinaj.
+**Öneri: 120-136 mm. PYB2'nin 136 mm'si iyi.**
+
+**Sensör barı genişliği.** Yayın ortasında yeni çizgi barın dışına çıkıyor; ancak dönüşün son ~30 derecesinde barın altına geri giriyor. Bar ne kadar genişse çizgi o kadar erken görülür.
+**Öneri: dış sensörler ±56 mm (birer stud dışarı). İç sensörler ±16 mm kalsın.**
+
+**Pil ve lastik.** Hız doğrudan pil voltajına bağlı (`dc()`). Her koşuda dolu pil (≥ 8300 mV). Lastik silmek dönüş hızını %29 artırmış (kuzeyking ölçümü).
+
+**Küçük ya da orta motor.** Yaramaz. Orta motor yüksüz ~%5 hızlı ama torku düşük; köşe frenlemesi ve hızlanması kötüleşir.
+
+---
+
+## 3. Kurallar (eski şartname, Ocak 2026)
+
+| Madde | Ne diyor | Planda anlamı |
+|---|---|---|
+| 4.1 | 25×25×25 cm, en fazla 1000 g, yalnız orijinal LEGO parçaları | Dişli serbest; SPIKE dışı LEGO tekerler de serbest |
+| 5.5 | Hakem her turda yönü değiştirebilir | **Her sürüm iki yönde de kanıtlanmalı** |
+| 5.6 | Robotun tamamı çizgiyle teması kaybederse +5 sn | Sensörler hep çizgi üstünde kalmalı |
+| 5.6.1 | Köşe kesmek, çizginin içinden dönmek, kavşakta kestirme = tur geçersiz | Yay yarıçapı kol uzunluğunu geçmemeli; sensör barı çizgiyi bırakmamalı |
+| 5.8 | Kusursuz tur = 5 sn bonus | Güvenilirlik hızdan değerli |
+| 5.10 | 3 tur, en iyisi sayılır | 1. turda garanti, 2. ve 3. turda risk |
+
+**Organizasyona sorulacak:** turlar arasında robot ya da program değiştirilebilir mi? Değiştirilemiyorsa yarışmaya tek robotla girilir; karar kuralı (bölüm 6) buna göre.
+
+---
+
+## 4. Robot: "Yay Roketi" (PYB2 tabanlı)
+
+| Özellik | Değer | Gerekçe |
+|---|---|---|
+| Motor | 2 × büyük motor, `dc()` ile | En yüksek tork ve hız |
+| Dişli | **1,40x (28T → 20T)**; yedek olarak 1,29x (36T → 28T) | 20 altının anahtarı. 1,4x tutunmada zorlanırsa 1,29x'e geçilir |
+| Teker | 88 mm, temiz | |
+| İz | 120-136 mm (PYB2: 136) | Yay tarzında dar iz hızlı |
+| Sensör kolu | **150 mm** (aks → sensör ışığı) | Fren mesafesi yeterli, art arda köşeler yönetilebilir |
+| Sensör barı | İç ±16, **dış ±56 mm** (şu an ±48) | Yayda çizgi daha erken görünür |
+| Sensör yüksekliği | ~8 mm, 4 sensör aynı hizada, kol esnemiyor | Kalibrasyon sabit kalsın |
+| Ağırlık | Hub ve motorlar aksın arkasında, arka bilye; tekerlerde ~%75 | Tutunma. PYB2'deki "forklift" düzeni doğru |
+| Toplam ağırlık | Mümkün olduğunca hafif (< 650 g) | Daha iyi fren ve hızlanma |
+
+**Abdullah için değişiklik listesi:**
+1. Dış iki sensörü birer stud dışarı al (±48 → ±56 mm).
+2. Kolun esnemediğini kontrol et: sensör ucuna parmakla bastırınca oynamamalı.
+3. Dişli boşluğunu kontrol et; çift yataklama sağlam olsun.
+4. **Hiçbir ölçüyü tahmin etme, cetvelle ölç ve yaz:** aks → sensör ışığı mesafesi, iki tekerin orta çizgileri arası, sensörlerin yanal konumları. Kod bu sayılarla çalışacak.
+5. Yedek: 1,29x dişli kutusunu hazır tut (gerekirse hızla takılır).
+
+---
+
+## 5. Kod mantığı (taslak, gerçek kod değil)
+
+Temel: kuzeyking'in sahada kanıtlanmış iskeleti (Pybricks, `dc()`, 2 ms döngü, jiroskop, KZD kaydı, analiz araçları) ve senin PYB2 dönüş testi. Değişen asıl şey **köşe**.
+
+### 5.1 Durumlar
+
+```
+TAKİP  ->  KÖŞE_ADAYI  ->  YAY  ->  ÇIKIŞ  ->  TAKİP
+              |                \
+              v                 -> KURTAR (açı sınırı aşıldı)
+           KAVŞAK
+TAKİP  ->  BOŞLUK (GAP)  ->  TAKİP
+her durumda: SAHA_DIŞI / HAVADA / SÜRE  ->  DUR (kaydı dök)
+```
+
+### 5.2 Her döngüde (2 ms)
+
+```
+dört sensörü oku, kalibre et (0 = siyah, 100 = beyaz)
+jiroskoptan yön ve dönüş hızını al
+pil voltajını başta bir kez oku, güç ölçeği = referans_voltaj / pil (sınırlı)
+kaydet (her 5 döngüde bir: zaman, durum, 4 sensör, 2 güç, 2 teker hızı, yön, yol)
+güvenlik: bir sensör 150 ms yüzey görmüyorsa -> DUR; dördü birden -> HAVADA
+```
+
+### 5.3 TAKİP (düzlük)
+
+```
+çizgi konumu = iç sensörlerin farkı + dış sensörlerin gri bölgesinin katkısı (yalnızca yön için)
+dönüş komutu = P × konum + D × konumun değişimi - jiroskop_kazancı × dönüş hızı
+eğer iki iç sensör de beyaz ve çizgi en son bir taraftaysa:
+    en fazla 60 mm boyunca o tarafa hafif dön (iç sensör hafızası)
+    sonra: çizginin en son görüldüğü yönü jiroskopla tut (yön kilidi)
+hız: düzlükte tepe hıza doğru rampa
+eğer bir dış sensör koyu siyah (eşik ~30) -> KÖŞE_ADAYI
+```
+
+### 5.4 KÖŞE_ADAYI ve KAVŞAK (gecikmesiz)
+
+```
+köşe tarafı = siyah gören dış sensörün tarafı
+YAY'a HEMEN başla (bekleme yok: 18-25 ms bekleme kuzeyking'de ve 4 sensörlü robotta köşeyi kaçırttı)
+ilk ~35-40 ms içinde karşı dış sensör de siyah görürse:
+    bu bir kavşak -> yayı iptal et, yönü düzelt, düz geç
+    sonraki 40-50 mm boyunca dış sensör tetiklerini yok say (kavşak körlüğü)
+```
+
+### 5.5 YAY (çekirdek: senin yumuşak dönüş testin)
+
+```
+hedef yay yarıçapı R = kol uzunluğu (150 mm). Ölçülmüş iz b ile:
+    iç/dış teker oranı = (R - b/2) / (R + b/2)   (~0,38; yuvarlak köşede ~0,24)
+köşe hızı hedefi = tepe hız / (1 + b / 2R)       (~tepe hızın %69'u)
+
+giriş:
+    eğer şu anki hız > köşe hızı hedefi: kısa aktif fren (iki teker ters güç ~30-45 ms)
+    sonra: dış teker tam güç, iç teker ileri (oran kadar)
+
+yay boyunca (her döngü):
+    hedef dönüş hızı = robot hızı / R
+    iç teker gücünü JİROSKOP ölçümüne göre ayarla:
+        jiroskop hedeften yavaş dönüyor -> iç tekeri biraz kıs
+        hızlı dönüyor -> iç tekeri biraz aç
+    (motor.speed() 20-30 ms gecikmeli; jiroskop anlık. Yayı jiroskopla yönet.)
+    hangi sensörün çizgiyi ne zaman gördüğünü kaydet
+
+bitiş (hangisi önce gelirse):
+    a) dönülen açı >= 30° VE yakın iç sensör çizgiyi gördü (siyah ya da gri)
+         -> 45/60 derecelik köşe ya da çizgi erken döndü: ÇIKIŞ
+    b) dönülen açı >= (90° - motor gecikmesi payı ~10-15°) VE çizgi barın altında (herhangi bir sensör gri/siyah)
+         -> 90 derecelik köşe tamam: ÇIKIŞ
+    c) karşı dış sensör siyah gördü (çizgi iç boşluktan geçip öbür tarafa vardı) -> ÇIKIŞ, hafıza o tarafa
+    d) dönülen açı >= 95° ve hiçbir sensör çizgiyi görmüyor (GAP köşesi)
+         -> YÖN_KİLİDİ: yay başı + 90° yönünü tut, düz git (kesikli çizgiyi bulacak)
+    e) dönülen açı >= 135° -> KURTAR
+```
+
+### 5.6 ÇIKIŞ (savrulmayı önle)
+
+```
+dış tekeri iç teker hızına indir, iç tekeri yükselt (pre-flare'in güvenli hali)
+dönüş hızı (jiroskop) < 25°/s olunca TAKİP'e geç
+TAKİP'te ilk 45-50 mm aynı taraf dış sensör tetiklerini yok say (yay sonrası körlük; en fazla 50 mm, yoksa kavşak kaçar)
+eğer bu 50 mm içinde KARŞI taraf dış sensör koyu siyah görürse: zikzak -> hemen yeni YAY
+```
+
+### 5.7 BOŞLUK (GAP) ve YÖN_KİLİDİ
+
+```
+dört sensör beyaz ve iç sensör hafızası bitti:
+    çizginin en son görüldüğü yönü (ya da GAP köşesinde yay başı + 90°) jiroskopla tut
+    düz git, hızı biraz düşür
+    bir sensör çizgiyi görünce -> TAKİP
+    400 mm içinde görmezse -> DUR (çizgi kayıp)
+```
+
+### 5.8 KURTAR
+
+```
+açı sınırı aşıldı: sensörler yeni çizginin dış tarafında kaldı (geometrik olarak bilinen durum)
+yerinde ters yöne dön (iki teker ters, ~%40 güç), en fazla 60°
+iç sensör çizgiyi görünce -> köşenin hedef yönünü (yay başı ± 90°) 30 cm tut, TAKİP
+bulamazsa -> DUR
+```
+
+### 5.9 Ayar sırası (sahada)
+
+```
+1. Güç tavanı %60: robot kuzeyking hızında. Mantık iki yönde doğru mu?
+2. Tavanı %70, %80, %90, %100'e kademeli çıkar. Her basamakta iki yönde 2'şer tur.
+3. Bir basamakta hata çıkarsa bir öncekine dön, hatayı kayıttan bul, tek değişiklikle düzelt.
+4. Köşe hızı hedefi ayrı ayarlanır: köşe çıkışında savrulma varsa köşe hızını düşür.
+```
+
+---
+
+## 6. 2 günlük plan
+
+İki paralel hat: **ana hat kuzeyking** (dokunulmaz, garanti), **hızlı hat Yay Roketi** (PYB2).
+
+### Cuma gece (bugün)
+- [ ] PYB2 kodunun taslağı (bölüm 5) gerçek koda dökülür. Temel: kuzeyking kodu + PYB2 dönüş testi. Simülatörde iki yönde kontrol.
+- [ ] Analiz aracı PYB2 ölçülerine göre ayarlanır.
+
+### Cumartesi
+| Saat | kuzeyking | Yay Roketi |
+|---|---|---|
+| Sabah | `aday_kuzeyking_hiz.py` ile **saat yönünde 3 tur** (bu sürüm sahada hiç ters yönde koşmadı) | Abdullah: bar ±56, ölçüm, dişli kontrolü |
+| Öğle | Gerekirse ters yön düzeltmesi | Port ve kalibrasyon testi (motor dönmeden), 2 sn'lik yön testi, tek dönüş testi |
+| Öğleden sonra | Pist boşken bekler | %60 tavan: iki yönde tam tur |
+| Akşam | | %70, %80 basamakları; her basamak iki yönde 2 tur |
+
+Cumartesi akşamı karar: Yay Roketi %80 tavanda iki yönde temiz değilse **pazar günü yalnızca kuzeyking'e odaklanılır.**
+
+### Pazar
+| Saat | İş |
+|---|---|
+| Sabah | Yay Roketi %90 ve %100 basamakları (yalnızca cumartesi temiz geldiyse) |
+| Öğle | **Sınav:** iki robotla da yönleri değiştirerek 10'ar tur, temiz tur sayısı ve süreler |
+| Öğleden sonra | Karar (aşağıda), son sürüm etiketlenir, robotun belleğine yüklenir, bilgisayarsız çalıştığı denenir |
+| Akşam | Pil tam şarj, lastik silme bezi, yedek parça, yol listesi |
+
+### Karar kuralı (pazar öğleden sonra, önceden kararlaştırılmış)
+- **Yay Roketi seçilir, eğer:** 10 turun en az 8'i temiz, **iki yönde de**, ve ortalaması kuzeyking'den en az 2 sn hızlı.
+- **Turlar arasında robot değiştirilebiliyorsa:** 1. tur kuzeyking (garanti kusursuz tur, ~18,5 sn puan), 2. ve 3. tur Yay Roketi.
+- **Değiştirilemiyorsa:** 8/10 kuralı tutmuyorsa kuzeyking ile girilir.
+- Son dakika içgüdüsüyle değişiklik yok.
+
+---
+
+## 7. Riskler ve B planları
+
+| Risk | Belirti | B planı |
+|---|---|---|
+| 1,4x'te tutunma yetmiyor | Köşe çıkışında savrulma, patinaj | Lastik temizliği; köşe hızı hedefini düşür; olmazsa 1,29x dişli |
+| Yayda çizgi kaçıyor | Açı sınırı, KURTAR sık devreye giriyor | Yay yarıçapını küçült (150 → 120 mm) |
+| Kavşakta yanlış dönüş | Kavşakta yay başlıyor | İptal penceresini 35 → 45 ms |
+| GAP köşesi | Kesikli bölümde kayıp | Yön kilidi açısını kayıttan ayarla |
+| Pil düşük | Süreler 1-2 sn uzuyor | Her koşu öncesi voltaj; ≥ 8000 mV kuralı |
+| Pazar akşamına yetişmiyor | | Yarışmaya kuzeyking ile girilir; plan zaten bunu varsayıyor |
+
+---
+
+## 8. Kaynaklar
+
+İnternet:
+- [Fast line-following robots (a1k0n)](https://a1k0n.net/2018/11/13/fast-line-following.html): hız sınırı, önden görülen eğriliğe göre konmalı; sabit hız köşede savruluyor.
+- [Regulated Pure Pursuit (arXiv 2305.20026)](https://arxiv.org/pdf/2305.20026.pdf): eğrilik arttıkça hızı düşürmek; yüksek eğrilikte aşma riski.
+- [ROS 2 algoritma derlemesi (arXiv 2307.15236)](https://arxiv.org/pdf/2307.15236): eğriliğe göre hız düzenleme.
+- [Adaptive speed control for line-following robots (patent)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12287650): köşede kaymama sınırı v = √(μ·g·R).
+- [Trajectory tracking notları](https://vishalkumarr2.github.io/Learning_from_building_systems/robotics/learn/control-systems/08-trajectory-tracking.html): köşe öncesi yavaşlama, look-ahead kısaysa salınım.
+- [Pololu forumu: Fast Line Follower Build](https://forum.pololu.com/t/fast-line-follower-build/11956): hızlı robotlarda sensörü öne uzatmak motor gecikmesini telafi ediyor.
+- [Pololu forumu: keskin köşeler](https://forum.pololu.com/t/how-to-take-acute-angles-using-qtr-8a-rc-for-a-line-follower/17271): keskin 90° köşeler ayrı bir köşe rutiniyle ele alınıyor.
+- [Tips for Line Follow](https://fshsrobotics.github.io/line/robot-design): teker sensörlere yakın ve arkalarında.
+- [LEGO SPIKE Large Angular Motor teknik sayfası](https://cdn.shopify.com/s/files/1/0539/2056/3365/files/SPIKE_Prime_Tech_fact_sheet_Large_Angular_Motor_45602.pdf): yüksüz 175 dev/dk ±%15, kilit torku 25 Ncm (7,2 V).
+- [Pybricks motor belgeleri](https://docs.pybricks.com/en/stable/pupdevices/motor.html): `dc()` hız kontrolünü atlayıp doğrudan güç veriyor.
+
+Yerel:
+- `fast-lego-follower/AGENTS.md`, `docs/yarin-plan.md`: kuzeyking sonuçları, motor ölçümleri (`dc(100)` ~1170 °/s), lastik ve pil etkileri.
+- `Masaüstü/robotlar/pyb-2/`: PYB2 ölçüleri (kol 150 mm, iz 136, bar ±16/±48, 1,4x), yumuşak dönüş testi.
+- `line-follower-4sensor/docs/LEGO_Line_Following_Rules_EN_eski-2026-01.pdf`: şartname.
+- Model: `scripts/tur_modeli.py` (yalnızca seçenekleri karşılaştırmak için; `python3 scripts/tur_modeli.py`).
