@@ -314,3 +314,27 @@ Yerel:
 - `Masaüstü/robotlar/pyb-2/`: PYB2 ölçüleri (kol 150 mm, iz 136, bar ±16/±48, 1,4x), yumuşak dönüş testi.
 - `line-follower-4sensor/docs/LEGO_Line_Following_Rules_EN_eski-2026-01.pdf`: şartname.
 - Model: `scripts/tur_modeli.py` (yalnızca seçenekleri karşılaştırmak için; `python3 scripts/tur_modeli.py`).
+
+---
+
+## Ek: kuzeyking'de teker aralığını açmak (simülasyon, 27 Kasım gece)
+
+Kuzey'in sorusu: kuzeyking her köşede pivot yapıyor; geniş iz patinajı azaltıp hızlandırmaz mı?
+`scripts/iz_tarama.py`: `aday_kuzeyking_hiz.py` kopyasında yalnızca `IZ_MM` ve keskin köşe iç teker geri gücü değişti. Dolu pil (8325 mV), iki yön.
+Simülatörün tutunma tavanı iz'den bağımsız olduğu için tavan iz ile ölçeklendi: p = 0 (yardım etmez), 0,5 (gerçekçi), 1 (iyimser).
+
+Temiz zemin (tavan 320 °/s), saniye (CCW / CW):
+
+| İç teker (keskin) | Varsayım | İz 143 | İz 160 | İz 180 | İz 200 |
+|---|---|---|---|---|---|
+| -30% (şimdiki) | p=0,5 | **21,64 / 21,46** | 22,11 / 21,70 | 22,60 / 22,70 | 24,20 / 23,94 |
+| -80% (tam pivot) | p=0,5 | 21,84 / 22,26 | 22,15 / 22,72 | 22,61 / 22,73 | 23,29 / 23,62 |
+| -30% (şimdiki) | p=1 (iyimser) | **21,64 / 21,46** | 22,06 / 21,69 | 22,35 / 22,22 | KOPTU / 23,20 |
+| -60% | p=1 (iyimser) | 21,90 / 21,63 | KOPTU / 22,30 | 22,26 / 22,75 | 22,78 / 23,47 |
+
+Tozlu zeminde (280 °/s) sonuç aynı yönde.
+
+**Sonuç:** 3 varsayımın hepsinde, iç teker geri gücü artırılsa bile, en hızlısı mevcut 143 mm iz. Geniş iz her adımda yavaşlıyor (+0,4 ile +2 sn) ve kopmalar artıyor.
+Neden: iz büyüdükçe aynı teker hız farkı robotu daha yavaş döndürüyor (dönüş hızı = hız farkı / iz). En iyimser varsayımda bile patinaj kazancı bu kaybı ancak eşitliyor. Yuvarlak köşelerde iç teker durduğu için kayıp tamamen kalıyor.
+**Uyarılar:** kod 143 mm'ye göre ayarlı (geniş izde ayarsız). Simülatörün lastik modeli basit. Gerçek fizik farklı olabilir.
+**Karar önerisi:** kuzeyking kopyasında iz açma deneyine pist zamanı harcanmasın. Denenecekse yalnızca 160 mm ve 3 tur.
