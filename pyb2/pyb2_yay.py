@@ -73,7 +73,11 @@ MAX_SURE_MS = 55000
 # --- YAY DONUSU (Kuzey'in pyb2_donus_test.py v3, DUZ 56 iken IC 28 / DIS 72 kusursuz 90 derece) ---
 # Oranlar korunarak hiz kademesiyle olceklenir. Ic/dis = 0,39 -> ~150 mm yaricapli yay.
 YAY_DIS_DC = min(100.0, 72.0 * HIZ_KADEME / 0.56)
-YAY_IC_DC = YAY_DIS_DC * (28.0 / 72.0)
+# Hiza gore ayar (pist ezberi degil): motor gecikmesi sabit SURE, yani hiz arttikca yay gecikme kadar genisler.
+# 0.56'da donus testinin 28/72 orani; her +0.10 kademede ic oran 0.03 daralir. (PYB2'ye kalibre sim: 0.56 ve 0.75 iki yonde tam tur)
+HIZ_FAZLA = HIZ_KADEME - 0.56 if HIZ_KADEME > 0.56 else 0.0
+YAY_IC_ORAN = (28.0 / 72.0) - 0.30 * HIZ_FAZLA
+YAY_IC_DC = YAY_DIS_DC * YAY_IC_ORAN
 PRE_DIS_DC = YAY_DIS_DC * (64.0 / 72.0)    # on-hizlanma: dis teker hafif yumusar
 PRE_IC_DC = YAY_DIS_DC * (46.0 / 72.0)     # on-hizlanma: ic teker duz hiza yaklasir
 PRE_MIN_ACI = 999.0      # KAPALI. Donus testinde 35 idi; U donusunde dis sensor 2. kosenin cizgisini ~35 derecede gorup yayi
@@ -92,10 +96,10 @@ YAY_KARSI_DIS_ACI = 50.0 # yayda karsi dis sensor eski cizginin ustunden gecer; 
 YAY_MAX_ACI = 0.0        # KAPALI (kuzeyking karari; 110 iken simde U donuslerinde SAG_ACI ile koptu)
 YAY_MAX_MS = 2200
 
-CIKIS_MAX_MS = 45        # temiz cikis: ic tekeri hizlandir, dis tekeri brake()
+CIKIS_MAX_MS = 45 + int(160 * HIZ_FAZLA)   # temiz cikis (0.56: 45 ms, 0.75: 75 ms)
 CIKIS_IC_DC = YAY_DIS_DC * (64.0 / 72.0)
-CIKIS_DIS_DC = 0.0
-CIKIS_OMEGA_DUR = 25.0
+CIKIS_DIS_DC = max(-45.0, -240.0 * HIZ_FAZLA)   # 0.56: brake(); hizlandikca dis tekere ters fren (donme ivmesini oldurur)
+CIKIS_OMEGA_DUR = 25.0 + 80.0 * HIZ_FAZLA if HIZ_FAZLA < 0.19 else 40.0
 
 # --- KAVSAK (+) VE ARDISIK KOSE KORUMALARI (kuzeyking'den) ---
 KAVSAK_BEKLE_MS = 0      # bekleme YOK (gecikme koseyi kacirtiyor)

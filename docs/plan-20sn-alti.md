@@ -494,3 +494,26 @@ Doğrulama (dönüş testi, aynı pil): yeni sim pre-flare 73° (gerçek 68°), 
 - `pyb2_yay.py` pre-flare kapalı: 0.56 → 31,6 sn CCW, 31,6 sn CW, ikisi de geçerli tam tur. 0.75 → kopuyor (köşeden 10-15° yamuk çıkıp kavşağı köşe sanıyor, karede tur atıyor).
 - `pyb2_pivot.py`: 0.70 → 22,5 / 23,1 sn; 1.00 → 18,1 CCW, CW kopuyor. Yeni sim pivottaki kaymayı modellemiyor, pivot için iyimser olabilir.
 - Video: `~/Masaüstü/robotlar/pyb-2/pyb2_preflare_ccw.mp4`.
+
+## Ek 9: Yayı hızlandırmak, 28 Kas gece (Claude Code)
+
+0.75'te iki sebeple kopuyordu (PYB2'ye kalibre simde dökümle):
+1. Motor gecikmesi sabit SÜRE (~150 ms). Hız artınca robot bu sürede daha çok yol alıyor ve yay ~36 mm geniş çıkıyor. Gecikmeyi tamamen kaldırmak (giriş darbesi + hız geri beslemesi) bu sefer yayı daraltıp köşenin içine düşürdü: senin 28/72 geometrin gecikmeyi zaten içeriyor.
+2. Çıkışta çizgi iki iç sensörün arasında kalıyor (32 mm aralık, 20 mm çizgi). Çıkış ancak taşınca geliyor, dönme ivmesi de +10-15° ekliyor. 150 mm kolda 12° yamukluk dış sensörü düz çizginin üstüne koyuyor, robot bunu köşe sanıyor (kavşakta karede tur, kesikli bölümde saha dışı).
+
+Denenip bırakılanlar: orta çıkış (dış sensör çizgiyi bırakınca çık) 0.56'yı bozdu; v2'nin tüm değişiklikleri birlikte daha kötü.
+
+**Çözüm (pist ezberi değil, yalnız HIZ_KADEME'ye bağlı):** 0.56'nın üstünde her +0.10'da iç oran 0,03 daralır (0.75: 0,33), çıkışta dış tekere ters fren (0.75: -45, 75 ms, |ω| < 40'ta biter). 0.56'da kod dönüş testiyle birebir aynı kalır.
+
+**Sonuç (`pyb2/pyb2_yay.py`, dış ±48, PYB2 sim):**
+
+| Kademe | CCW | CW |
+|---|---|---|
+| 0.56 | 31,6 | 31,6 |
+| 0.65 | 27,6 | 27,7 |
+| 0.75 | 24,5 | 24,5 |
+| 0.85 | kopuyor (U bölgesi) | 22,8 |
+| 0.90+ | kopuyor | kopuyor |
+
+Aynı simde pivot 0.75'te 21,5 sn (pivottaki kayma modellenmediği için iyimser olabilir). Video: `~/Masaüstü/robotlar/pyb-2/pyb2_075_ccw.mp4`.
+Cumartesi: 0.56 → 0.65 → 0.75, her kademede iki yön. Gerçek robotta 0.65'te çıkış yamukluğu görülürse fren ayarına (CIKIS_DIS_DC) bakılır.
