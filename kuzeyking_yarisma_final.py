@@ -46,8 +46,10 @@ DIS_BEYAZ_ESIK = 70
 DIS_GRI_ESIK = 82
 KAVSAK_IPTAL_ESIK = 52
 
-# --- ZAMAN SINIRI (yalniz uzun yarisma guvenligi, 3 dk) ---
+# --- ZAMAN VE HAVADA DURMA GUVENLIGI ---
 MAX_SURE_MS = 180000
+HAVA_RAW_ESIK = 3.5      # 4 sensor birden bu ham degerin altindaysa robot havadadir (siyah ~7-8)
+HAVA_MS = 40             # 40 ms boyunca 4 sensor birden havadaysa dur
 
 # --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME ---
 YAY_DIS_DC = 100.0
@@ -151,6 +153,18 @@ def main():
     yay_bit_yol = -1000000
     yay_bit_sol = None
     yay_bit_kor_mm = YAY_SONRASI_KOR_MM
+    hava_t0 = -1
+
+    def havada_dur(rl2, rl1, rr1, rr2, simdi):
+        nonlocal hava_t0
+        if rl2 < HAVA_RAW_ESIK and rl1 < HAVA_RAW_ESIK and rr1 < HAVA_RAW_ESIK and rr2 < HAVA_RAW_ESIK:
+            if hava_t0 < 0:
+                hava_t0 = simdi
+            elif simdi - hava_t0 >= HAVA_MS:
+                return True
+        else:
+            hava_t0 = -1
+        return False
 
     def guncelle():
         nonlocal yaw_top
@@ -166,10 +180,18 @@ def main():
                 dur()
                 break
 
-            l2 = norm(s_l2.reflection(), 0)
-            l1 = norm(s_l1.reflection(), 1)
-            r1 = norm(s_r1.reflection(), 2)
-            r2 = norm(s_r2.reflection(), 3)
+            rl2 = s_l2.reflection()
+            rl1 = s_l1.reflection()
+            rr1 = s_r1.reflection()
+            rr2 = s_r2.reflection()
+            if havada_dur(rl2, rl1, rr1, rr2, t):
+                dur()
+                break
+
+            l2 = norm(rl2, 0)
+            l1 = norm(rl1, 1)
+            r1 = norm(rr1, 2)
+            r2 = norm(rr2, 3)
 
             sol_dis_siyah = (l2 < DIS_SIYAH_ESIK)
             sag_dis_siyah = (r2 < DIS_SIYAH_ESIK)
@@ -221,14 +243,18 @@ def main():
                     tn = sw.time()
                     dt_y = tn - yay_t0
 
-                    l2_k = norm(s_l2.reflection(), 0)
-                    l1_k = norm(s_l1.reflection(), 1)
-                    r1_k = norm(s_r1.reflection(), 2)
-                    r2_k = norm(s_r2.reflection(), 3)
-
-                    if ok_dugme() or tn >= MAX_SURE_MS:
+                    rl2_k = s_l2.reflection()
+                    rl1_k = s_l1.reflection()
+                    rr1_k = s_r1.reflection()
+                    rr2_k = s_r2.reflection()
+                    if ok_dugme() or tn >= MAX_SURE_MS or havada_dur(rl2_k, rl1_k, rr1_k, rr2_k, tn):
                         dugme_dur = True
                         break
+
+                    l2_k = norm(rl2_k, 0)
+                    l1_k = norm(rl1_k, 1)
+                    r1_k = norm(rr1_k, 2)
+                    r2_k = norm(rr2_k, 3)
 
                     if dt_y <= KAVSAK_IPTAL_MS:
                         karsi_n = r2_k if sol_mu else l2_k
