@@ -548,3 +548,19 @@ Sonuç: pil sınırlı 3/3 temiz (eski kod dolu pilde 1/3). Bedeli ~1 sn. Henüz
 - Taşma sol/sağ simetrik (ortalama 12-15°), sağ dönüşe özgü değil. Ters yöne yanlış tetik ile gerçek ters köşe, mesafe (100-150 vs 150-250 mm) ve kayma ile temiz ayrılmıyor (yeni sim kural ile çözülmesi riskli).
 - Eski r3 (v25) kodu dün CW'de 7,7 V'ta 26,4 / 26,9 sn tam tur atmıştı.
 - Sıradaki deneme: `aday_kuzeyking_pil8000.py` (sınır 8000 mV, 8,2 V'ta güç %97,5): CCW'de ~8,0 V 4/4 temizdi; amaç taşmayı hızla birlikte azaltmak.
+
+## Ek 11: Devir özeti ve sıradaki adımlar (28 Kas 12:10) [Antigravity, 2026-11-28]
+
+Yeni sekmeden devam etmek üzere güncel durum:
+
+1. **kuzeyking (yarış güvencesi, öncelik 1):**
+   - `aday_kuzeyking_pil.py` (`PIL_SINIR_MV = 8150`) CCW'de 3/3 temiz (~24-25 sn), CW'de 3/3 köşe taşması kaynaklı koptu (`4 R60S` ve `14 R90S`).
+   - **Sıradaki adım:** `aday_kuzeyking_pil8000.py` (`PIL_SINIR_MV = 8000`) henüz pistte denenmedi; CW'de test edilecek.
+2. **PYB2 (1,40x dişli + 150 mm kol, öncelik 2):**
+   - Tek dönüş çalışması (`~/Masaüstü/robotlar/pyb-2/pyb2_donus_test.py`): `donus2` gerçek pistte temiz döndü, çıkış taşmasını azaltan `v4` (`P2_FAST`) simde doğrulandı (600 ms, pik 90,0°, son 87,8°), robot BLE kapalı olduğu için henüz yüklenmedi.
+   - Tam tur yay kodu (`pyb2/pyb2_yay.py`, `PRE_MIN_ACI = 999` kapalı, hıza göre iç oran ve çıkış freni): PYB2'ye kalibre simde `0.56` (31,6 sn), `0.65` (27,6 sn) ve `0.75` (24,5 sn) iki yönde temiz. Gerçek pistte henüz koşulmadı.
+   - Tam tur pivot kodu (`pyb2/pyb2_pivot.py`): `0.70`, `0.80`, `0.90` kademeleri gerçek pistte denenecek.
+   - **Sıradaki adım:** Yön testi ve sensör kalibrasyonu sonrası `pyb2_yay.py` (`0.56 -> 0.65 -> 0.75`) ve `pyb2_pivot.py` (`0.70 -> 0.80 -> 0.90`) iki yönde test edilecek.
+3. **Geniş izli kopya deneyi (~200 mm iz):**
+   - Cumartesi takviminde sırada: önce 143 mm taban (2 tur), sonra 200 mm (3 tur, iki yön).
+
