@@ -27,7 +27,10 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 K1: 6/6 CCW+CW tam tur] ---
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 K2 + pil dengeleme] ---
+REF_PIL_MV = 7950.0      # Referans pil voltaji (mV): yuksek pilde tasmayi onlemek icin PWM olceklemesi
+PIL_OLCEK_MIN = 0.88
+PIL_OLCEK_MAX = 1.06
 TEMEL_DC = 86.0          # Donus cikisi temel PWM
 DUZ_MAX_DC = 98.0        # Duzlukte rampa tavani
 DUZ_RAMPA_10MS = 5.0     # Her 10 ms'de PWM artisi (84 -> 98 ~28 ms)
@@ -43,7 +46,7 @@ MAX_DUZ_DC = 60.0        # PD duzeltme ust siniri (T modunda asla ters darbe yok
 
 # --- NORMALIZE SENSOR ESIKLERI (0=siyah, 100=beyaz) ---
 SIYAH_ESIK = 45          # Ic sensor siyah esigi
-YAY_BIT_SIYAH = 58       # 25+ deg dondukten sonra ortadan yakalanan cizgide erken cikis esigi
+YAY_BIT_SIYAH = 54       # Cizgi yakalama esigi (58 gri kenarda 57'de erken kesiyordu)
 IC_BEYAZ_ESIK = 72       # Ic sensor beyaz esigi (eski cizgiyi birakti kontrolu)
 DIS_SIYAH_ESIK = 34      # Dis sensor kose/kavsak tetik esigi
 DIS_BEYAZ_ESIK = 70      # Dis sensor cizgiyi birakti esigi
@@ -59,11 +62,11 @@ SAHA_DISI_MS = 45
 KAYIP_DUR_MS = 2500
 MAX_SURE_MS = 55000
 
-# --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME [v2.5] ---
-YAY_DIS_DC = 100.0       # Dis teker tam gaz
-YAY_FREN_DC = -100.0     # Kisa kontrollu fren (42 ms / 480 deg/s'de kesilir -> geri kacma/patinaj yok)
+# --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME [v2.6 K3] ---
+YAY_DIS_DC = 100.0       # Dis teker tam gaz (pil olceklemesiyle tutarli)
+YAY_FREN_DC = -75.0      # Temiz lastikte 7 L90C'de yerinde kilitlenmeyi onleyen dengeli fren (6/6 340-450 grip)
 YAY_FREN_DUR_HIZ = 480   # deg/s (>= 450): speed() gecikmeli -> erken kesilince geri kacmaz
-YAY_FREN_MAX_MS = 42     # <= 45 ms fren sure siniri
+YAY_FREN_MAX_MS = 36     # <= 36 ms fren sure siniri
 YAY_IC_NORMAL_DC = 0.0   # 2. asama yuvarlak/normal viraj: motor.brake() (sifir patinaj)
 YAY_IC_KESKIN_DC = 0.0   # 2. asama keskin kose: motor.brake() (sifir patinaj, V4 6/6)
 
@@ -74,14 +77,14 @@ YAY_PRE_IC_DC = 50.0
 
 CIKIS_MAX_MS = 58        # Donus bitisinde ic tekeri hiz esitleme azami suresi (ms)
 CIKIS_IC_DC = 100.0      # Cikis esitlemede ic tekere tam gaz
-CIKIS_DIS_DC = 0.0       # Dis teker brake(): yuksek pilde bile sifir cikis tasmasi (K1 6/6)
+CIKIS_DIS_DC = 0.0       # Dis teker brake(): hem dusuk hem yuksek tutunmada en dengeli cikis
 CIKIS_HIZ_ORAN = 0.50    # v_ic >= v_dis * 0.50 olunca normal PD'ye gec
 CIKIS_OMEGA_DUR = 90.0   # |omega| < 90 deg/s olunca normal PD'ye gec
 
 YAY_MIN_MS = 48          # 8 mm ondeki dis sensor tetiginden sonra ic sensor ayni koseyi erken bitirmesin
 YAY_MIN_ACI = 15.0       # derece: en az bu kadar donmeden cikisa izin verme
 YAY_ZORLA_ACI = 22.0     # derece: ic sensor beyaz gormese bile bu acidan sonra yeni cizgi yakalanabilir
-YAY_DIS_CIKIS_ESIK = 45  # Donus tarafindaki dis sensor hala siyahsa (<45) erken cikma
+YAY_DIS_CIKIS_ESIK = 60  # Donus tarafindaki dis sensor beyaza (>=60) cikmadan erken cikma (48 gri kenari engeller)
 YAY_DIS_ZORLA_ACI = 56.0 # Bu acidan sonra dis sensor siyah kalsa bile cikisa izin ver
 YAY_MAX_ACI = 98.0       # Normal kose/GAP aci siniri (derece)
 YAY_MAX_ACI_KESKIN = 138.0
@@ -183,9 +186,14 @@ def main():
     s_r1 = ColorSensor(Port.B)
     s_r2 = ColorSensor(Port.D)
 
+    pil_mv_bas = hub.battery.voltage()
+    pil_olcek = 1.0
+    if pil_mv_bas > 6000:
+        pil_olcek = max(PIL_OLCEK_MIN, min(PIL_OLCEK_MAX, REF_PIL_MV / pil_mv_bas))
+
     def sur_dc(sp, gp):
-        sp = kirp(sp)
-        gp = kirp(gp)
+        sp = kirp(sp * pil_olcek) if sp != 0.0 else 0.0
+        gp = kirp(gp * pil_olcek) if gp != 0.0 else 0.0
         if sp == 0.0:
             sol_m.brake()
         else:

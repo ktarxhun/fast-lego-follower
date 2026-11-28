@@ -424,11 +424,15 @@ def run_sim(script_path, yon="ccw", bas_mm=5350.0, pil_mv=8050, grip_omega=300.0
             world.bitis_yol = world.total_yol
         if line.startswith("KZD BAS"):
             world.dumping = True
+        if line.strip() == "KZD BEKLE":
+            raise SimStop("KZD BEKLE")
 
     try:
         sys.modules.update(mods)
         builtins.print = sim_print
         runpy.run_path(str(script_path), run_name="__main__")
+    except SimStop:
+        pass
     finally:
         builtins.print = orig_print
         for k, v in saved_mods.items():

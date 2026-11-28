@@ -33,8 +33,13 @@ python3 scripts/kazak_analiz.py docs/loglar/<log>.txt
 
 ## Dizin Yapısı
 
-- `main.py`: Aktif Pybricks sürüş kodu
+- `main.py`: `kuzeyking` (1:1) iki yönde kanıtlı güvenli yarışma sigortası (`24,93 sn` CCW / `26,72 sn` CW)
+- `aday_kuzeyking_hiz.py`: `kuzeyking` (1:1) en hızlı aday (`23,46 sn` rekor, 3/3 sınav geçti, sim 10/10)
+- `aday_disli_20sn.py`: `1,40x` dişli + geniş sensör barı (`+-16 / +-48 mm`) için `<= 20 sn` adayı (`19,82 / 19,92 sn` sim)
+- `pyb3_main.py`: `pyb-3` / Boğaziçi 4 (`1,40x`, dar bar `+-12 / +-36 mm`) geliştirme kodu (`v5.2`)
+- `surum/`: Dokunulmaz arşiv sürümleri (`r2_29sn.py`, `v22_temiz_27sn.py`, `v24_tamtur_28sn.py`, `v25_temiz_26sn.py`, `v25_ccw_cw_25sn.py`, `hiz_23sn_3of3.py`)
+- `docs/KOD_REHBERI.md`: Tüm kodların detaylı özellikleri, hızları ve altyapı seçim rehberi
 - `tests/`: Sensör kalibrasyonu ve motor tepki testleri
-- `scripts/`: Pist haritası ve yoğun log (`KZD`) analiz araçları (`kazak_analiz.py`)
-- `docs/`: Pist PDF'i, saha logları ve analiz kartları
+- `scripts/`: Pist haritası, BLE köprüsü, simülatör (`pybricks_sim.py`) ve yoğun log (`KZD`) analiz araçları (`kazak_analiz.py`)
+- `docs/`: Pist PDF'i, saha logları, analiz kartları ve 3D CAD tasarımları
 - `AGENTS.md`: Çoklu AI ortak karar ve deney günlüğü

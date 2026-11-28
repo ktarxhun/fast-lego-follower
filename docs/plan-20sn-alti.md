@@ -517,3 +517,34 @@ Denenip bırakılanlar: orta çıkış (dış sensör çizgiyi bırakınca çık
 
 Aynı simde pivot 0.75'te 21,5 sn (pivottaki kayma modellenmediği için iyimser olabilir). Video: `~/Masaüstü/robotlar/pyb-2/pyb2_075_ccw.mp4`.
 Cumartesi: 0.56 → 0.65 → 0.75, her kademede iki yön. Gerçek robotta 0.65'te çıkış yamukluğu görülürse fren ayarına (CIKIS_DIS_DC) bakılır.
+
+## Ek 10: Cumartesi 28 Kas pist günlüğü, kuzeyking (Claude Code)
+
+Kod: `aday_kuzeyking_hiz.py` (dünkü sınav kodu, snapshot ile birebir). Robot dört koşuda da saat yönü tersinde (CCW) gitti. Analiz: `scripts/kazak_analiz.py` + yeni `scripts/kosu_detay.py` (pil, düzlük hızı, dönüş süresi, iç teker geri kaçma, jiroskop/enkoder tutunma, çıkış taşması).
+
+| Koşu | Pil | Sonuç | Not |
+|---|---|---|---|
+| 1 | 8012 | 26,29 sn DTW, temiz | tutunma 0,75 (tozlu lastik), dönüşler 11,2 sn |
+| 2 | 8337 | 23,76 sn DTW, **köşe kesti (geçersiz)** | zikzak girişi 90°+45° çifti: dönüş 72°'de erken bitti (l1=57 < 58), 45° kaçtı, bir diş atlandı. Hub tuşu log dökümünü kesti |
+| 3 | 8319 | **23,80 kronometre / 24,08 DTW, temiz** | lastik silindi, tutunma 0,81, dönüşler 9,4 sn |
+| 4 | 8302 | **12,5 sn'de koptu** | 3 R60S çıkışı 14° taştı, L2 düz çizgiyi köşe sandı (SOL +20°), hemen gelen 2 R90S bu sol dönüş sırasında kaçtı |
+
+**Pil deseni (son kod):** ~8000 mV'ta 4/4 temiz (dün sınav 3 + bugün koşu 1, ~25-26 sn). ≥8300 mV'ta 1/3 temiz. Hatalar hızın artmasıyla köşe çiftlerinde (90+45 zikzak girişi, R60→R90 216 mm) çıkıyor.
+
+**Pil sınırlı sürüm `aday_kuzeyking_pil.py`** (yarış kodu + yalnız PIL_SINIR_MV 8150: pil üstündeyse güç bu seviyeye kısılır, 8,3 V'ta ~%98,3). CCW, dolu pil:
+
+| Koşu | Pil | Süre | Not |
+|---|---|---|---|
+| pil 1 | 8286 | 24,84 DTW (seyrek), ~24 kronometre, temiz | hub tuşu yoğun logu %78'de kesti; zikzak ve R60→R90 temiz |
+| pil 2 | 8272 | 25,16 DTW, 25 kronometre, temiz | tutunma 0,79 (lastik tozlanıyor) |
+| pil 3 | 8259 | 26,02 DTW, 25 kronometre, temiz | 26-25-24 L90C üçlüsünde 4 fazla küçük düzeltme (SAG -20 ×2), 23 X'e kadar ~0,7 sn kayıp; kritik olay yok |
+
+Sonuç: pil sınırlı 3/3 temiz (eski kod dolu pilde 1/3). Bedeli ~1 sn. Henüz CW koşusu YOK (bugünkü tüm koşular CCW).
+
+**ÖNEMLİ BULGU (saat yönü / CW):** Dünden beri bu kod ailesinin (aday_kuzeyking_hiz ve pil sürümü) bütün tam turları CCW (bitişte yaw +1060..+1097). CW'de bu kodla hiç tam tur yok.
+- pil cw 1 (8244 mV): **12,6 m'de koptu.** 4 R60S'de 97° döndü (37° fazla, SAG -1002 → -1099), 5 R90C'yi kaçırıp 580 mm tüm sensörler beyaz düz gitti, kesikli bölümde L2 ile yanlış SOL +131°, saha dışı. Ayrıca 12 R90S (2,9 sn) ve 31 R90S (15,9 sn) sonrasında taşma kaynaklı ters yön düzeltmeleri (SOL +30°, +60°) var: kopmadı ama sınırda.
+- pil cw 2 (8232): 5,7 sn'de hub tuşuyla durduruldu; öncesinde 14 R90S'den 20° taşarak çıkıp L2 ile yanlış SOL +25° yapmıştı (kopacaktı).
+- pil cw 3 (8226): **6,3 sn'de koptu, aynı yer**: 14 R90S (101°, çıkış -281 → -293), 134 mm sonra L2=26 ile yanlış SOL +236°, 15 R90S kaçtı.
+- Taşma sol/sağ simetrik (ortalama 12-15°), sağ dönüşe özgü değil. Ters yöne yanlış tetik ile gerçek ters köşe, mesafe (100-150 vs 150-250 mm) ve kayma ile temiz ayrılmıyor (yeni sim kural ile çözülmesi riskli).
+- Eski r3 (v25) kodu dün CW'de 7,7 V'ta 26,4 / 26,9 sn tam tur atmıştı.
+- Sıradaki deneme: `aday_kuzeyking_pil8000.py` (sınır 8000 mV, 8,2 V'ta güç %97,5): CCW'de ~8,0 V 4/4 temizdi; amaç taşmayı hızla birlikte azaltmak.
