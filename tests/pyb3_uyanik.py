@@ -3,6 +3,7 @@ from pybricks.hubs import PrimeHub
 from pybricks.tools import wait
 
 hub = PrimeHub()
+print("PIL_MV", hub.battery.voltage())
 print("KZD BEKLE")
 acik = False
 while True:
