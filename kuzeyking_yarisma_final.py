@@ -12,10 +12,10 @@ from pybricks.parameters import Port, Direction, Axis, Button, Icon
 from pybricks.pupdevices import Motor, ColorSensor
 from pybricks.tools import wait, StopWatch
 
-# --- KALIBRASYON (25 Kas 2026 oto_kalibre.py olcumu, 0=siyah, 100=beyaz) ---
+# --- KALIBRASYON (1 Ara 2026 yarisma sahasi oto_kalibre.py olcumu, 0=siyah, 100=beyaz) ---
 # Sira: L2(C), L1(A), R1(B), R2(D)
-CAL_MIN = (7.2, 7.1, 8.0, 7.0)
-CAL_MAX = (56.2, 61.3, 66.0, 57.7)
+CAL_MIN = (8.8, 8.5, 9.7, 8.4)
+CAL_MAX = (52.7, 52.4, 55.8, 53.2)
 CAL_INV = (
     100.0 / (CAL_MAX[0] - CAL_MIN[0]),
     100.0 / (CAL_MAX[1] - CAL_MIN[1]),
@@ -24,10 +24,10 @@ CAL_INV = (
 )
 
 # --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 Yarisma] ---
-TEMEL_DC = 88.0          # Donus cikisi temel PWM (GAP/cikis PD payini korur)
-DUZ_MAX_DC = 100.0       # Duzlukte tam gaz
-DUZ_RAMPA_10MS = 6.0     # Her 10 ms'de PWM artisi (88 -> 100 ~20 ms)
-KAVSAK_DC = 100.0        # Kavsak tam gaz
+TEMEL_DC = 82.0
+DUZ_MAX_DC = 94.0
+DUZ_RAMPA_10MS = 6.0
+KAVSAK_DC = 94.0
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI ---
 KP_DC = 0.44
@@ -39,7 +39,7 @@ MAX_DUZ_DC = 60.0
 
 # --- NORMALIZE SENSOR ESIKLERI (0=siyah, 100=beyaz) ---
 SIYAH_ESIK = 45
-YAY_BIT_SIYAH = 58
+YAY_BIT_SIYAH = 46
 IC_BEYAZ_ESIK = 72
 DIS_SIYAH_ESIK = 34
 DIS_BEYAZ_ESIK = 70
@@ -49,10 +49,20 @@ KAVSAK_IPTAL_ESIK = 52
 # --- ZAMAN VE HAVADA DURMA GUVENLIGI ---
 MAX_SURE_MS = 180000
 HAVA_RAW_ESIK = 3.5      # 4 sensor birden bu ham degerin altindaysa robot havadadir (siyah ~7-8)
+SAHA_DISI_RAW_ESIK = 3.0 # Tek dis sensor bu degerin altindaysa koyu zemin/kenardir (donus tetiklemez)
 HAVA_MS = 40             # 40 ms boyunca 4 sensor birden havadaysa dur
 
+# --- SAHA KENARI / KOYU ZEMIN AYIRICI (bant 8.2-10.1 vs saha kenari 3.5-4.8) ---
+KENAR_RAW_PAY = 3.2      # CAL_MIN altinda 3.2 ham puan (L2<5.6, R2<5.2)
+KENAR_RAW_L2 = CAL_MIN[0] - KENAR_RAW_PAY
+KENAR_RAW_R2 = CAL_MIN[3] - KENAR_RAW_PAY
+KENAR_IPTAL_MS = 75      # Donus baslangic penceresi (ms)
+KENAR_SURE_MS = 18       # En az 18 ms kesintisiz kenar + bitisik ic sensor beyaz (>=70)
+KENAR_KOR_MM = 90        # Kenar goren dis sensoru kisa sure korle
+KENAR_ITME_DC = 22.0     # Dis sensor kenardayken ve icler beyazken kenardan uzaklastirma itmesi
+
 # --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME ---
-YAY_DIS_DC = 100.0
+YAY_DIS_DC = 88.0
 YAY_FREN_DC = -100.0
 YAY_FREN_DUR_HIZ = 480
 YAY_FREN_MAX_MS = 42
@@ -153,6 +163,8 @@ def main():
     yay_bit_yol = -1000000
     yay_bit_sol = None
     yay_bit_kor_mm = YAY_SONRASI_KOR_MM
+    kenar_yol = -1000000
+    kenar_sol = None
     hava_t0 = -1
 
     def havada_dur(rl2, rl1, rr1, rr2, simdi):
@@ -193,8 +205,17 @@ def main():
             r1 = norm(rr1, 2)
             r2 = norm(rr2, 3)
 
-            sol_dis_siyah = (l2 < DIS_SIYAH_ESIK)
-            sag_dis_siyah = (r2 < DIS_SIYAH_ESIK)
+            sol_kenar = (rl2 < KENAR_RAW_L2) and (l1 >= 70)
+            sag_kenar = (rr2 < KENAR_RAW_R2) and (r1 >= 70)
+            if sol_kenar:
+                kenar_yol = yol
+                kenar_sol = True
+            elif sag_kenar:
+                kenar_yol = yol
+                kenar_sol = False
+
+            sol_dis_siyah = (not sol_kenar) and (rl2 >= SAHA_DISI_RAW_ESIK) and (l2 < DIS_SIYAH_ESIK)
+            sag_dis_siyah = (not sag_kenar) and (rr2 >= SAHA_DISI_RAW_ESIK) and (r2 < DIS_SIYAH_ESIK)
 
             # 1. KAVSAK (+): Iki dis sensor ayni anda siyah -> duz gec
             if sol_dis_siyah and sag_dis_siyah:
@@ -212,6 +233,11 @@ def main():
                     sag_dis_siyah = False
                 else:
                     sol_dis_siyah = False
+            if KENAR_KOR_MM > 0 and kenar_sol is not None and yol - kenar_yol < KENAR_KOR_MM:
+                if kenar_sol:
+                    sol_dis_siyah = False
+                else:
+                    sag_dis_siyah = False
 
             # 2. PATINAJSIZ HIZLI KOSE DONUSU
             if sol_dis_siyah or sag_dis_siyah:
@@ -220,6 +246,7 @@ def main():
                 yaw_bas = yaw_top
 
                 ic_birakti = (l1 >= IC_BEYAZ_ESIK and r1 >= IC_BEYAZ_ESIK)
+                dis_birakti = ((l2 if sol_mu else r2) >= DIS_BEYAZ_ESIK)
 
                 # 1. Asama: kisa kontrollu ters fren
                 sp = YAY_FREN_DC if sol_mu else YAY_DIS_DC
@@ -228,11 +255,14 @@ def main():
 
                 bulundu = False
                 kavsak_iptal = False
+                kenar_iptal = False
                 dugme_dur = False
                 fren_bitti = False
                 karsi_dis_tetik = False
                 ic_m = sol_m if sol_mu else sag_m
                 dis_m = sag_m if sol_mu else sol_m
+                kenar_y_t0 = -1
+                duz_kav_t0 = -1
                 l2_k, l1_k, r1_k, r2_k = l2, l1, r1, r2
                 dyaw = 0.0
                 bit_esik = SIYAH_ESIK
@@ -257,15 +287,51 @@ def main():
                     r2_k = norm(rr2_k, 3)
 
                     if dt_y <= KAVSAK_IPTAL_MS:
+                        karsi_raw = rr2_k if sol_mu else rl2_k
                         karsi_n = r2_k if sol_mu else l2_k
-                        if karsi_n < KAVSAK_IPTAL_ESIK and (l1_k < 70 or r1_k < 70):
+                        karsi_kenar_esik = KENAR_RAW_R2 if sol_mu else KENAR_RAW_L2
+                        if karsi_raw >= karsi_kenar_esik and karsi_n < KAVSAK_IPTAL_ESIK and (l1_k < 70 or r1_k < 70):
                             kavsak_iptal = True
                             break
+
+                    if dt_y <= KENAR_IPTAL_MS:
+                        ayni_raw = rl2_k if sol_mu else rr2_k
+                        ayni_ic_n = l1_k if sol_mu else r1_k
+                        if ayni_raw < (KENAR_RAW_L2 if sol_mu else KENAR_RAW_R2) and ayni_ic_n >= 70:
+                            if kenar_y_t0 < 0:
+                                kenar_y_t0 = tn
+                            elif tn - kenar_y_t0 >= KENAR_SURE_MS:
+                                kenar_iptal = True
+                                break
+                        else:
+                            kenar_y_t0 = -1
 
                     if l1_k >= IC_BEYAZ_ESIK and r1_k >= IC_BEYAZ_ESIK:
                         ic_birakti = True
                     ayni_dis_k = l2_k if sol_mu else r2_k
+                    if ayni_dis_k >= DIS_BEYAZ_ESIK:
+                        dis_birakti = True
                     dyaw = abs(yaw_top - yaw_bas)
+
+                    if dt_y <= 180 and dyaw < 15.0:
+                        karsi_raw_e = rr2_k if sol_mu else rl2_k
+                        karsi_n_e = r2_k if sol_mu else l2_k
+                        karsi_kenar_e = KENAR_RAW_R2 if sol_mu else KENAR_RAW_L2
+                        if karsi_raw_e >= karsi_kenar_e and karsi_n_e < DIS_SIYAH_ESIK:
+                            kavsak_iptal = True
+                            break
+                        ayni_ic_e = l1_k if sol_mu else r1_k
+                        karsi_ic_e = r1_k if sol_mu else l1_k
+                        if dis_birakti and karsi_ic_e < 25 and ayni_ic_e >= 70:
+                            if duz_kav_t0 < 0:
+                                duz_kav_t0 = tn
+                            elif tn - duz_kav_t0 >= 18:
+                                kavsak_iptal = True
+                                break
+                        else:
+                            duz_kav_t0 = -1
+                    else:
+                        duz_kav_t0 = -1
 
                     # 2. Asama: hiz kontrollu fren sonu -> sifir patinajli motor.brake()
                     if not fren_bitti and (ic_m.speed() <= YAY_FREN_DUR_HIZ or dt_y >= YAY_FREN_MAX_MS):
@@ -279,9 +345,10 @@ def main():
                     cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and dis_temiz and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
                     ayni_ic_k = l1_k if sol_mu else r1_k
                     karsi_ic_k = r1_k if sol_mu else l1_k
-                    ic_yakala = (ayni_ic_k < bit_esik) or (dyaw >= 45.0 and karsi_ic_k < bit_esik)
+                    ic_yakala = (ayni_ic_k < bit_esik) or (dyaw >= 68.0 and karsi_ic_k < bit_esik)
                     karsi_dis_k = r2_k if sol_mu else l2_k
-                    karsi_dis_tetik = (dt_y > KAVSAK_IPTAL_MS) and (dyaw >= 30.0) and (karsi_dis_k < DIS_SIYAH_ESIK)
+                    karsi_dis_raw = rr2_k if sol_mu else rl2_k
+                    karsi_dis_tetik = (dt_y > KAVSAK_IPTAL_MS) and (dyaw >= 75.0) and (karsi_dis_raw >= (KENAR_RAW_R2 if sol_mu else KENAR_RAW_L2)) and (karsi_dis_k < DIS_SIYAH_ESIK)
                     if (cikabilir and ic_yakala) or karsi_dis_tetik:
                         bulundu = True
                         break
@@ -297,6 +364,21 @@ def main():
                     sur_dc(KAVSAK_DC, KAVSAK_DC)
                     hata_pencere = 0
                     turev_son = 0
+                    continue
+                if kenar_iptal:
+                    kenar_yol = yol
+                    kenar_sol = sol_mu
+                    if sol_mu:
+                        sp_k = kirp(TEMEL_DC + KENAR_ITME_DC)
+                        gp_k = kirp(TEMEL_DC - KENAR_ITME_DC)
+                    else:
+                        sp_k = kirp(TEMEL_DC - KENAR_ITME_DC)
+                        gp_k = kirp(TEMEL_DC + KENAR_ITME_DC)
+                    sur_dc(sp_k, gp_k)
+                    hata_pencere = l1_k - r1_k
+                    turev_son = 0
+                    dc_duz = TEMEL_DC
+                    son_rampa_t = sw.time()
                     continue
 
                 # Yarisma modu: bulunamasa bile (YAY_MAX_MS) durma, takibe devam et
@@ -373,10 +455,18 @@ def main():
                 hata = 0
 
             dis_katki = 0.0
-            if l2 < DIS_GRI_ESIK or r2 < DIS_GRI_ESIK:
-                df = l2 - r2
+            sol_kenar_kor = sol_kenar or (kenar_sol is True and yol - kenar_yol < KENAR_KOR_MM)
+            sag_kenar_kor = sag_kenar or (kenar_sol is False and yol - kenar_yol < KENAR_KOR_MM)
+            l2_g = 100 if sol_kenar_kor else l2
+            r2_g = 100 if sag_kenar_kor else r2
+            if l2_g < DIS_GRI_ESIK or r2_g < DIS_GRI_ESIK:
+                df = l2_g - r2_g
                 if abs(df) > OLU_BANT:
                     dis_katki = DIS_GRI_KAZANC * df
+            if sol_kenar and l1 >= SIYAH_ESIK and r1 >= SIYAH_ESIK:
+                dis_katki += KENAR_ITME_DC
+            elif sag_kenar and l1 >= SIYAH_ESIK and r1 >= SIYAH_ESIK:
+                dis_katki -= KENAR_ITME_DC
 
             if t - son_deriv_t >= DERIV_DT_MS:
                 turev_son = hata - hata_pencere

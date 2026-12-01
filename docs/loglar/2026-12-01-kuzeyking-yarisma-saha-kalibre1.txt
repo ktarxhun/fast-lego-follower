@@ -1,0 +1,8 @@
+OTO_KALIBRE BAS | pil_mV= 8225
+SOL_KOMUT(-35,+35) => hd,angvel_z,sol_ang,sag_ang = (-7.3, 119.8, -14, 24)
+SAG_KOMUT(+35,-35) => hd,angvel_z,sol_ang,sag_ang = (-15.8, -139.3, -23, 36)
+CAL L2(C) SIYAH= 8.8 BEYAZ= 52.7 ARALIK= 43.9
+CAL L1(A) SIYAH= 8.5 BEYAZ= 52.4 ARALIK= 43.9
+CAL R1(B) SIYAH= 9.7 BEYAZ= 55.8 ARALIK= 46.1
+CAL R2(D) SIYAH= 8.4 BEYAZ= 53.2 ARALIK= 44.8
+OTO_KALIBRE SON
