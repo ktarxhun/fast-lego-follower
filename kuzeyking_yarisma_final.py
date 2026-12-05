@@ -12,10 +12,10 @@ from pybricks.parameters import Port, Direction, Axis, Button, Icon
 from pybricks.pupdevices import Motor, ColorSensor
 from pybricks.tools import wait, StopWatch
 
-# --- KALIBRASYON (1 Ara 2026 yarisma sahasi oto_kalibre.py olcumu, 0=siyah, 100=beyaz) ---
+# --- KALIBRASYON (1 Ara 2026 asil yarisma sahasi oto_kalibre.py olcumu, 0=siyah, 100=beyaz) ---
 # Sira: L2(C), L1(A), R1(B), R2(D)
-CAL_MIN = (8.8, 8.5, 9.7, 8.4)
-CAL_MAX = (52.7, 52.4, 55.8, 53.2)
+CAL_MIN = (9.4, 9.1, 9.2, 8.7)
+CAL_MAX = (55.1, 57.2, 62.2, 51.3)
 CAL_INV = (
     100.0 / (CAL_MAX[0] - CAL_MIN[0]),
     100.0 / (CAL_MAX[1] - CAL_MIN[1]),
@@ -23,11 +23,11 @@ CAL_INV = (
     100.0 / (CAL_MAX[3] - CAL_MIN[3]),
 )
 
-# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 Yarisma] ---
-TEMEL_DC = 82.0
-DUZ_MAX_DC = 94.0
+# --- HIZ VE PWM AYARLARI (-100 .. +100 %) [v2.6 Asil Yarisma Sahasi] ---
+TEMEL_DC = 76.0
+DUZ_MAX_DC = 88.0
 DUZ_RAMPA_10MS = 6.0
-KAVSAK_DC = 94.0
+KAVSAK_DC = 88.0
 
 # --- DUZLUK PD + DONANIM JIROSKOP SONUMLEMESI ---
 KP_DC = 0.44
@@ -62,10 +62,10 @@ KENAR_KOR_MM = 90        # Kenar goren dis sensoru kisa sure korle
 KENAR_ITME_DC = 22.0     # Dis sensor kenardayken ve icler beyazken kenardan uzaklastirma itmesi
 
 # --- PATINAJSIZ HIZLI KOSE DONUSU + YUMUSAK CIKIS ESITLEME ---
-YAY_DIS_DC = 88.0
+YAY_DIS_DC = 80.0
 YAY_FREN_DC = -100.0
-YAY_FREN_DUR_HIZ = 480
-YAY_FREN_MAX_MS = 42
+YAY_FREN_DUR_HIZ = 400
+YAY_FREN_MAX_MS = 55
 YAY_IC_NORMAL_DC = 0.0
 YAY_IC_KESKIN_DC = 0.0
 
@@ -120,7 +120,7 @@ def main():
     s_r2 = ColorSensor(Port.D)
 
     pil_mv_bas = hub.battery.voltage()
-    pil_olcek = (8300.0 / pil_mv_bas) if pil_mv_bas > 8300 else 1.0
+    pil_olcek = (7980.0 / pil_mv_bas) if pil_mv_bas > 7980 else 1.0
 
     def sur_dc(sp, gp):
         sp = kirp(sp * pil_olcek) if sp != 0.0 else 0.0
@@ -246,6 +246,7 @@ def main():
                 yaw_bas = yaw_top
 
                 ic_birakti = (l1 >= IC_BEYAZ_ESIK and r1 >= IC_BEYAZ_ESIK)
+                bas_cizgide = not ic_birakti
                 dis_birakti = ((l2 if sol_mu else r2) >= DIS_BEYAZ_ESIK)
 
                 # 1. Asama: kisa kontrollu ters fren
@@ -286,11 +287,12 @@ def main():
                     r1_k = norm(rr1_k, 2)
                     r2_k = norm(rr2_k, 3)
 
+                    ayni_dis_k = l2_k if sol_mu else r2_k
                     if dt_y <= KAVSAK_IPTAL_MS:
                         karsi_raw = rr2_k if sol_mu else rl2_k
                         karsi_n = r2_k if sol_mu else l2_k
                         karsi_kenar_esik = KENAR_RAW_R2 if sol_mu else KENAR_RAW_L2
-                        if karsi_raw >= karsi_kenar_esik and karsi_n < KAVSAK_IPTAL_ESIK and (l1_k < 70 or r1_k < 70):
+                        if karsi_raw >= karsi_kenar_esik and karsi_n < KAVSAK_IPTAL_ESIK and (l1_k < 70 or r1_k < 70) and (bas_cizgide or ayni_dis_k < KAVSAK_IPTAL_ESIK):
                             kavsak_iptal = True
                             break
 
@@ -317,12 +319,12 @@ def main():
                         karsi_raw_e = rr2_k if sol_mu else rl2_k
                         karsi_n_e = r2_k if sol_mu else l2_k
                         karsi_kenar_e = KENAR_RAW_R2 if sol_mu else KENAR_RAW_L2
-                        if karsi_raw_e >= karsi_kenar_e and karsi_n_e < DIS_SIYAH_ESIK:
+                        if karsi_raw_e >= karsi_kenar_e and karsi_n_e < DIS_SIYAH_ESIK and (bas_cizgide or ayni_dis_k < KAVSAK_IPTAL_ESIK):
                             kavsak_iptal = True
                             break
                         ayni_ic_e = l1_k if sol_mu else r1_k
                         karsi_ic_e = r1_k if sol_mu else l1_k
-                        if dis_birakti and karsi_ic_e < 25 and ayni_ic_e >= 70:
+                        if bas_cizgide and dis_birakti and karsi_ic_e < 25 and ayni_ic_e >= 70:
                             if duz_kav_t0 < 0:
                                 duz_kav_t0 = tn
                             elif tn - duz_kav_t0 >= 18:
@@ -342,7 +344,8 @@ def main():
 
                     dis_temiz = (ayni_dis_k >= YAY_DIS_CIKIS_ESIK) or (dyaw >= YAY_DIS_ZORLA_ACI)
                     bit_esik = YAY_BIT_SIYAH if dyaw >= 25.0 else SIYAH_ESIK
-                    cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= YAY_MIN_ACI) and dis_temiz and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
+                    min_aci = YAY_MIN_ACI if bas_cizgide else 6.0
+                    cikabilir = (dt_y >= YAY_MIN_MS) and (dyaw >= min_aci) and dis_temiz and (dis_birakti or bas_cizgide) and (ic_birakti or dyaw >= YAY_ZORLA_ACI)
                     ayni_ic_k = l1_k if sol_mu else r1_k
                     karsi_ic_k = r1_k if sol_mu else l1_k
                     ic_yakala = (ayni_ic_k < bit_esik) or (dyaw >= 68.0 and karsi_ic_k < bit_esik)
@@ -446,7 +449,7 @@ def main():
                 son_rampa_t = sw.time()
                 yay_bit_yol = yol
                 yay_bit_sol = sol_mu
-                yay_bit_kor_mm = YAY_SONRASI_KOR_MM if dyaw >= 45.0 else 15
+                yay_bit_kor_mm = 85 if karsi_dis_tetik else (YAY_SONRASI_KOR_MM if dyaw >= 45.0 else 15)
                 continue
 
             # 3. DUZ CIZGI: Temiz PD + Dis Gri Destegi + Donanim Jiroskop Sonumlemesi

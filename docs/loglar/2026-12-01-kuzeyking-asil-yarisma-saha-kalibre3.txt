@@ -1,0 +1,9 @@
+Searching for kuzeyking...
+OTO_KALIBRE BAS | pil_mV= 8213
+SOL_KOMUT(-35,+35) => hd,angvel_z,sol_ang,sag_ang = (-13.8, 148.8, -22, 25)
+SAG_KOMUT(+35,-35) => hd,angvel_z,sol_ang,sag_ang = (-24.5, -148.0, -33, 38)
+CAL L2(C) SIYAH= 9.4 BEYAZ= 55.1 ARALIK= 45.7
+CAL L1(A) SIYAH= 9.1 BEYAZ= 57.2 ARALIK= 48.1
+CAL R1(B) SIYAH= 9.2 BEYAZ= 62.2 ARALIK= 53.0
+CAL R2(D) SIYAH= 8.7 BEYAZ= 51.3 ARALIK= 42.6
+OTO_KALIBRE SON

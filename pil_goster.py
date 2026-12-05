@@ -23,6 +23,7 @@ else:
     hub.light.on(Color.RED)
 
 hub.speaker.beep(1200 if mv >= 8000 else 600, 80)
+print("PIL_MV", mv, "PCT", pct)
 hub.display.number(pct)
 
 # 4 saniye ekranda tut (herhangi bir ok tusuna basilirsa hemen cikar)

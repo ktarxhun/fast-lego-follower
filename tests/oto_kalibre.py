@@ -34,33 +34,33 @@ def olc():
 
 hub.speaker.beep(880, 100)
 try:
-    # 1. Sola ~26 derece don (sol geri, sag ileri)
+    # 1. Sola ~35 derece don (sol geri, sag ileri)
     sw = StopWatch()
     sol_m.dc(-35)
     sag_m.dc(35)
-    while sw.time() < 900:
+    while sw.time() < 1100:
         olc()
         hd = hub.imu.heading()
         if ornek_sol is None and sw.time() >= 150:
             ornek_sol = (round(hd, 1), round(hub.imu.angular_velocity(Axis.Z), 1), sol_m.angle(), sag_m.angle())
-        if abs(hd) >= 26:
+        if abs(hd) >= 35:
             break
         wait(5)
     sol_m.brake()
     sag_m.brake()
     wait(100)
 
-    # 2. Saga ~+26 dereceye don (sol ileri, sag geri) -> toplam ~52 derece tarama
+    # 2. Saga ~+35 dereceye don (sol ileri, sag geri) -> toplam ~70 derece tarama
     sw.reset()
     sol_m.dc(35)
     sag_m.dc(-35)
     bas_hd = hub.imu.heading()
-    while sw.time() < 1500:
+    while sw.time() < 1900:
         olc()
         hd = hub.imu.heading()
         if ornek_sag is None and sw.time() >= 200:
             ornek_sag = (round(hd, 1), round(hub.imu.angular_velocity(Axis.Z), 1), sol_m.angle(), sag_m.angle())
-        if abs(hd - bas_hd) >= 52:
+        if abs(hd - bas_hd) >= 70:
             break
         wait(5)
     sol_m.brake()

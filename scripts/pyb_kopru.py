@@ -17,10 +17,28 @@ SOCK_YOLU = "/tmp/pyb3_kopru.sock"
 
 
 class PybKopru:
-    def __init__(self, hub_adi: str):
+    def __init__(self, hub_adi: str, log_dosya: str = ""):
         self.hub_adi = hub_adi
+        self.log_dosya = log_dosya
         self.hub: PybricksHubBLE | None = None
         self.kilit = asyncio.Lock()
+
+    def _canli_yaz(self, satir: str):
+        if self.log_dosya:
+            with open(self.log_dosya, "a", encoding="utf-8") as f:
+                f.write(satir + "\n")
+
+    async def canli_dinle(self):
+        while True:
+            if self.hub is not None and not self.kilit.locked():
+                try:
+                    if hasattr(self.hub, "_stdout_line_queue") and self.hub._stdout_line_queue is not None:
+                        while not self.hub._stdout_line_queue.empty():
+                            s = self.hub._stdout_line_queue.get_nowait()
+                            self._canli_yaz(s)
+                except Exception:
+                    pass
+            await asyncio.sleep(0.05)
 
     async def baglan(self) -> PybricksHubBLE:
         if self.hub is not None and self.hub.connection_state_observable.value == ConnectionState.CONNECTED:
@@ -102,29 +120,36 @@ class PybKopru:
                 pass
 
 
-async def sunucu_calistir(hub_adi: str, sock_yolu: str):
+async def sunucu_calistir(hub_adi: str, sock_yolu: str, log_dosya: str = ""):
     if os.path.exists(sock_yolu):
         os.unlink(sock_yolu)
-    kopru = PybKopru(hub_adi)
+    kopru = PybKopru(hub_adi, log_dosya=log_dosya)
     # Ilk acilista hemen baglan ve bekle
     try:
-        await kopru.baglan()
+        hub = await kopru.baglan()
+        if log_dosya and hasattr(hub, "_enable_line_handler"):
+            hub._enable_line_handler()
     except Exception as exc:
         print(f"[kopru] Ilk baglanti uyarisi: {exc}", flush=True)
 
+    dinle_g = asyncio.create_task(kopru.canli_dinle())
     server = await asyncio.start_unix_server(kopru.istemci_isle, path=sock_yolu)
-    print(f"[kopru] Dinleniyor: {sock_yolu}", flush=True)
-    async with server:
-        await server.serve_forever()
+    print(f"[kopru] Dinleniyor: {sock_yolu} (canli log: {log_dosya or 'kapali'})", flush=True)
+    try:
+        async with server:
+            await server.serve_forever()
+    finally:
+        dinle_g.cancel()
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--name", default="pyb-3")
     p.add_argument("--sock", default=SOCK_YOLU)
+    p.add_argument("--log-dosya", default="")
     args = p.parse_args()
     try:
-        asyncio.run(sunucu_calistir(args.name, args.sock))
+        asyncio.run(sunucu_calistir(args.name, args.sock, args.log_dosya))
     except KeyboardInterrupt:
         pass
     finally:
